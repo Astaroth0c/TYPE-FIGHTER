@@ -69,7 +69,6 @@ class FightScene extends Phaser.Scene{
   g.fillStyle(0x111a34,1);g.fillPoints([{x:440,y:718},{x:840,y:718},{x:850,y:738},{x:430,y:738}],true);g.lineStyle(2,0x6278b3,1);g.strokePoints([{x:440,y:718},{x:840,y:718},{x:850,y:738},{x:430,y:738}],true);
  }
  drawFighter(g,x,y,scale,enemy=false,pose=0){
-  g.save();g.translateCanvas; // no-op marker
   const c=enemy?0x9a3de5:0xff7b24, dark=enemy?0x25133f:0x111a2a, light=enemy?0xd78cff:0xffb45c;
   const sx=x,sy=y,s=scale;
   // shadow
