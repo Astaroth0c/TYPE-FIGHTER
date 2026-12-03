@@ -115,7 +115,7 @@ class FightScene extends Phaser.Scene{
   this.prompt.setColor(this.warning>0?'#ff6c8a':'#ffffff');
   this.status.setText(this.defend?'DEFENDA! DIGITE: '+this.defend:this.message);
   this.alert.setText(this.warning>0?'⚠ O INIMIGO ATACA!':'');
-  this.alert.setAlpha(this.warning>0?1:0);if(this.paused){this.prompt.setText('JOGO PAUSADO');this.promptLabel.setText('PRESSIONE ESC OU CONTINUAR');this.status.setText('');}
+  this.alert.setAlpha(this.warning>0?1:0);if(this.paused){this.prompt.setText('JOGO PAUSADO');this.promptLabel.setText('PRESSIONE ESC OU CONTINUAR');this.status.setText('');}else{this.promptLabel.setText('DIGITE PARA ATACAR');}
  }
  accuracy(){let n=this.hits+this.errors;return n?Math.round(this.hits/n*100):100;}
  refreshText(){this.paint();}
@@ -147,7 +147,7 @@ class FightScene extends Phaser.Scene{
  }
  specialAttack(){if(!this.started||this.paused||this.energy<100||this.defend)return;this.energy=0;this.enemyHp=Math.max(0,this.enemyHp-24-Math.min(12,this.round*2));this.combo++;this.score+=500*this.combo;this.playerAction=2;this.enemyAction=2;this.message='ESPECIAL! IMPACTO DEVASTADOR!';this.enemyMood='ATORDOADO';this.burst(900,420,0x52eaff,42);this.sound(760,.24);this.time.delayedCall(420,()=>{this.playerAction=0;this.enemyAction=0;});if(this.enemyHp<=0){this.round++;this.enemyHp=100;this.playerHp=Math.min(100,this.playerHp+15);this.message='K.O. ESPECIAL! FASE '+this.round;this.energy=25;}this.paint();}
  finishMatch(reason){if(!this.started)return;this.started=false;this.paused=false;this.message=reason;const ppm=Math.round(this.totalChars/Math.max(1,this.elapsed/60));const result=reason==='DERROTA'?'A SOMBRA VENCEU':'FIM DE RODADA';this.resultText.setText(result+'\n\nPONTUAÇÃO  '+this.score+'\nVELOCIDADE  '+ppm+' PPM\nPRECISÃO  '+this.accuracy()+'%\nCOMBO ATUAL  x'+this.combo+'\n\nCLIQUE EM REINICIAR PARA JOGAR NOVAMENTE');this.resultShade.setVisible(true);this.resultText.setVisible(true);this.paint();}
- start(){this.resultShade.setVisible(false);this.resultText.setVisible(false);this.started=true;this.paused=false;this.elapsed=0;this.idle=0;this.playerHp=100;this.enemyHp=100;this.energy=0;this.completedWords=0;this.totalChars=0;this.enemyMood='OBSERVANDO';this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.warning=0;this.defend='';this.round=1;this.message='LUTE!';this.paint();}
+ start(){this.resultShade.setVisible(false);this.resultText.setVisible(false);document.getElementById('pause').textContent='Ⅱ PAUSAR';this.started=true;this.paused=false;this.elapsed=0;this.idle=0;this.playerHp=100;this.enemyHp=100;this.energy=0;this.completedWords=0;this.totalChars=0;this.enemyMood='OBSERVANDO';this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.warning=0;this.defend='';this.round=1;this.message='LUTE!';this.paint();}
  togglePause(){if(!this.started)return;this.paused=!this.paused;this.message=this.paused?'JOGO PAUSADO':'VOLTOU AO COMBATE!';this.paint();document.getElementById('pause').textContent=this.paused?'▶ CONTINUAR':'Ⅱ PAUSAR';}
  setDifficulty(value){this.difficulty=value;}
  toggleSound(){this.soundOn=!this.soundOn;return this.soundOn;}
