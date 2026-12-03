@@ -7,14 +7,14 @@
 <style>
 :root{color-scheme:dark;--cyan:#55eaff;--pink:#ff4d9d;--gold:#ffd76b}
 *{box-sizing:border-box}body{margin:0;background:#070916;color:#fff;font-family:Rajdhani,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;overflow-x:hidden}
-.shell{width:min(1440px,100vw);padding:14px}.top{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 12px;gap:12px}.brand{font:900 clamp(20px,3vw,34px) Orbitron,sans-serif;letter-spacing:2px;text-shadow:0 0 20px #ff8b22}.brand span{color:#ff8b22}.sub{color:#8ca5ce;font-weight:700;letter-spacing:3px;font-size:11px}.controls{display:flex;gap:8px}.controls button{border:1px solid #34456e;background:#111a35;color:#dcecff;border-radius:9px;padding:9px 13px;font:700 13px Rajdhani;cursor:pointer}.controls button:hover{border-color:var(--cyan);box-shadow:0 0 14px #55eaff44}
+.shell{width:min(1440px,100vw);padding:14px}.top{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 12px;gap:12px}.brand{font:900 clamp(20px,3vw,34px) Orbitron,sans-serif;letter-spacing:2px;text-shadow:0 0 20px #ff8b22}.brand span{color:#ff8b22}.sub{color:#8ca5ce;font-weight:700;letter-spacing:3px;font-size:11px}.controls{display:flex;gap:8px}.controls button{border:1px solid #34456e;background:#111a35;color:#dcecff;border-radius:9px;padding:9px 13px;font:700 13px Rajdhani;cursor:pointer}.controls button:hover,.controls select:hover{border-color:var(--cyan);box-shadow:0 0 14px #55eaff44}.controls select{border:1px solid #34456e;background:#111a35;color:#dcecff;border-radius:9px;padding:9px 10px;font:700 13px Rajdhani;cursor:pointer}
 #game{width:100%;aspect-ratio:16/10;border:1px solid #32446f;border-radius:14px;overflow:hidden;box-shadow:0 0 50px #162b6b66,0 20px 80px #000;background:#080d24}canvas{display:block;width:100%!important;height:100%!important}
 .help{display:flex;justify-content:space-between;gap:12px;padding:10px 8px;color:#91a4c9;font-size:13px;font-weight:700}.help b{color:#e7f5ff}.help .accent{color:#ffb14a}
 @media(max-width:700px){.shell{padding:5px}.top{align-items:flex-start}.sub{display:none}.controls button{padding:7px}.help{font-size:11px;flex-direction:column}}
 </style>
 </head>
 <body><main class="shell">
-<header class="top"><div><div class="brand">TYPE <span>FIGHTER</span></div><div class="sub">DIGITE • LUTE • EVOLUA</div></div><div class="controls"><button id="start">▶ INICIAR LUTA</button><button id="sound">♫ SOM: ON</button><button id="reset">↻ REINICIAR</button></div></header>
+<header class="top"><div><div class="brand">TYPE <span>FIGHTER</span></div><div class="sub">DIGITE • LUTE • EVOLUA</div></div><div class="controls"><button id="start">▶ INICIAR LUTA</button><button id="pause">Ⅱ PAUSAR</button><select id="difficulty" aria-label="Dificuldade"><option value="rookie">INICIANTE</option><option value="warrior" selected>GUERREIRO</option><option value="master">MESTRE</option></select><button id="sound">♫ SOM: ON</button><button id="reset">↻ REINICIAR</button></div></header>
 <div id="game"></div>
 <footer class="help"><span><b>COMO JOGAR:</b> digite a palavra exibida para atacar. Cada acerto aumenta seu combo.</span><span class="accent"><b>ATENÇÃO:</b> não pare! O inimigo ataca após alguns segundos sem digitar.</span></footer>
 </main>
@@ -26,7 +26,7 @@ const WORDS=['RAPIDEZ','ATAQUE','CAMPEAO','ENERGIA','VITORIA','IMPACTO','COMBO',
 const DEFENDS=['ASD','JKL','FDS','KLA','SAF'];
 let sceneRef;
 class FightScene extends Phaser.Scene{
- constructor(){super('fight');this.started=false;this.soundOn=true;this.playerHp=100;this.enemyHp=100;this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.ppm=0;this.elapsed=0;this.idle=0;this.warning=0;this.attackCooldown=0;this.defend='';this.defendTyped='';this.message='PRESSIONE INICIAR PARA LUTAR';this.flash=0;this.playerAction=0;this.enemyAction=0;this.round=1;this.particles=[];this.keys=[];}
+ constructor(){super('fight');this.started=false;this.paused=false;this.difficulty="warrior";this.soundOn=true;this.playerHp=100;this.enemyHp=100;this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.ppm=0;this.elapsed=0;this.idle=0;this.warning=0;this.attackCooldown=0;this.defend='';this.defendTyped='';this.message='PRESSIONE INICIAR PARA LUTAR';this.flash=0;this.playerAction=0;this.enemyAction=0;this.round=1;this.particles=[];this.keys=[];}
  create(){
   sceneRef=this;this.bg=this.add.graphics();this.fx=this.add.graphics();this.fighters=this.add.graphics();this.hud=this.add.graphics();this.kb=this.add.graphics();this.drawBackground();this.drawKeyboard();
   this.prompt=this.add.text(W/2,322,'',{fontFamily:'Orbitron',fontSize:'35px',fontStyle:'900',color:'#ffffff',stroke:'#071024',strokeThickness:8}).setOrigin(.5);
@@ -37,7 +37,7 @@ class FightScene extends Phaser.Scene{
   this.timerText=this.add.text(W/2,115,'60',{fontFamily:'Orbitron',fontSize:'38px',fontStyle:'900',color:'#fff4ca'}).setOrigin(.5);
   this.alert=this.add.text(W/2,470,'',{fontFamily:'Orbitron',fontSize:'25px',fontStyle:'900',color:'#ff537a',stroke:'#24061a',strokeThickness:6}).setOrigin(.5).setAlpha(0);
   this.add.text(W/2,752,'TYPE FIGHTER  //  KEYBOARD WARRIORS',{fontFamily:'Orbitron',fontSize:'10px',color:'#6378a8',letterSpacing:3}).setOrigin(.5);
-  this.input.keyboard.on('keydown',e=>this.onKey(e));this.events.on('wake',()=>{});
+  this.input.keyboard.on('keydown',e=>{if(e.key==='Escape'){this.togglePause();return;}this.onKey(e);});this.events.on('wake',()=>{});
   this.paint();this.refreshText();
  }
  drawBackground(){
@@ -112,12 +112,12 @@ class FightScene extends Phaser.Scene{
   this.prompt.setColor(this.warning>0?'#ff6c8a':'#ffffff');
   this.status.setText(this.defend?'DEFENDA! DIGITE: '+this.defend:this.message);
   this.alert.setText(this.warning>0?'⚠ O INIMIGO ATACA!':'');
-  this.alert.setAlpha(this.warning>0?1:0);
+  this.alert.setAlpha(this.warning>0?1:0);if(this.paused){this.prompt.setText('JOGO PAUSADO');this.promptLabel.setText('PRESSIONE ESC OU CONTINUAR');this.status.setText('');}
  }
  accuracy(){let n=this.hits+this.errors;return n?Math.round(this.hits/n*100):100;}
  refreshText(){this.paint();}
  onKey(e){
-  if(!this.started||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(!this.started||this.paused||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.key.length!==1)return;
   const ch=e.key.toUpperCase();if(!/[A-ZÇ]/.test(ch))return;
   this.idle=0;
@@ -132,20 +132,20 @@ class FightScene extends Phaser.Scene{
  sound(freq,dur){if(!this.soundOn)return;try{let c=this.audio||(this.audio=new(window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type='sawtooth';g.gain.setValueAtTime(.045,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);}catch(e){}}
  update(t,dt){
   if(!this.started)return;let d=dt/1000;this.elapsed+=d;this.idle+=d;this.attackCooldown=Math.max(0,this.attackCooldown-d);
-  if(this.warning>0){this.warning-=d;if(this.warning<=0&&this.defend){this.playerHp=Math.max(0,this.playerHp-14);this.defend='';this.defendTyped='';this.combo=0;this.enemyAction=2;this.time.delayedCall(380,()=>this.enemyAction=0);this.message='VOCÊ FOI ATINGIDO!';this.flash=.25;this.sound(80,.25);this.burst(340,430,0xff315b,20);this.attackCooldown=2.4;}}
-  if(!this.defend&&this.idle>3.8&&this.attackCooldown<=0&&this.playerHp>0){this.warning=1.15;this.defend=DEFENDS[Phaser.Math.Between(0,DEFENDS.length-1)];this.defendTyped='';this.enemyAction=2;this.message='SEJA RÁPIDO PARA SE DEFENDER!';this.idle=0;this.sound(170,.25);}
+  if(this.paused)return;\n  if(this.warning>0){this.warning-=d;if(this.warning<=0&&this.defend){this.playerHp=Math.max(0,this.playerHp-14);this.defend='';this.defendTyped='';this.combo=0;this.enemyAction=2;this.time.delayedCall(380,()=>this.enemyAction=0);this.message='VOCÊ FOI ATINGIDO!';this.flash=.25;this.sound(80,.25);this.burst(340,430,0xff315b,20);this.attackCooldown=this.difficulty==='rookie'?3.2:this.difficulty==='master'?1.7:2.4;}}
+  if(!this.defend&&this.idle>3.8&&this.attackCooldown<=0&&this.playerHp>0){this.warning=this.difficulty==='rookie'?2.8:this.difficulty==='master'?1.75:2.25;this.defend=DEFENDS[Phaser.Math.Between(0,DEFENDS.length-1)];this.defendTyped='';this.enemyAction=2;this.message='SEJA RÁPIDO PARA SE DEFENDER!';this.idle=0;this.sound(170,.25);}
   this.flash=Math.max(0,this.flash-d);this.particles=this.particles.filter(p=>p.life>0);this.particles.forEach(p=>{p.x+=p.vx*d;p.y+=p.vy*d;p.vy+=180*d;p.life-=d;});
   this.paint();this.fx.clear();this.particles.forEach(p=>{this.fx.fillStyle(p.color,p.life*2);this.fx.fillCircle(p.x,p.y,3+4*p.life);});
   if(this.flash>0){this.fx.fillStyle(0xff1e53,this.flash*1.4);this.fx.fillRect(0,0,W,H);}
   if(this.elapsed>=60){this.started=false;this.message='FIM DE TEMPO — CLIQUE REINICIAR';this.paint();}
   if(this.playerHp<=0){this.started=false;this.message='FIM DE JOGO — TENTE NOVAMENTE';this.paint();}
  }
- start(){this.started=true;this.elapsed=0;this.idle=0;this.playerHp=100;this.enemyHp=100;this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.warning=0;this.defend='';this.round=1;this.message='LUTE!';this.paint();}
- toggleSound(){this.soundOn=!this.soundOn;return this.soundOn;}
+ start(){this.started=true;this.paused=false;this.elapsed=0;this.idle=0;this.playerHp=100;this.enemyHp=100;this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.warning=0;this.defend='';this.round=1;this.message='LUTE!';this.paint();}
+ togglePause(){if(!this.started)return;this.paused=!this.paused;this.message=this.paused?'JOGO PAUSADO':'VOLTOU AO COMBATE!';this.paint();document.getElementById('pause').textContent=this.paused?'▶ CONTINUAR':'Ⅱ PAUSAR';}\n setDifficulty(value){this.difficulty=value;}\n toggleSound(){this.soundOn=!this.soundOn;return this.soundOn;}
 }
 const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#080d24',antialias:true,render:{pixelArt:false,roundPixels:false},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[FightScene]});
 document.getElementById('start').onclick=()=>sceneRef&&sceneRef.start();
-document.getElementById('reset').onclick=()=>sceneRef&&sceneRef.start();
+document.getElementById('reset').onclick=()=>sceneRef&&sceneRef.start();\ndocument.getElementById('pause').onclick=()=>sceneRef&&sceneRef.togglePause();\ndocument.getElementById('difficulty').onchange=e=>sceneRef&&sceneRef.setDifficulty(e.target.value);
 document.getElementById('sound').onclick=e=>{if(sceneRef){let on=sceneRef.toggleSound();e.currentTarget.textContent=on?'♫ SOM: ON':'♫ SOM: OFF';}};
 })();
 </script></body></html>
