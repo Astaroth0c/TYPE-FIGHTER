@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TYPE FIGHTER — The Keyboard Warriors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--cyan:#55eaff;--pink:#ff4d9d;--gold:#ffd76b}
+*{box-sizing:border-box}body{margin:0;background:#070916;color:#fff;font-family:Rajdhani,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;overflow-x:hidden}
+.shell{width:min(1440px,100vw);padding:14px}.top{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 12px;gap:12px}.brand{font:900 clamp(20px,3vw,34px) Orbitron,sans-serif;letter-spacing:2px;text-shadow:0 0 20px #ff8b22}.brand span{color:#ff8b22}.sub{color:#8ca5ce;font-weight:700;letter-spacing:3px;font-size:11px}.controls{display:flex;gap:8px}.controls button{border:1px solid #34456e;background:#111a35;color:#dcecff;border-radius:9px;padding:9px 13px;font:700 13px Rajdhani;cursor:pointer}.controls button:hover{border-color:var(--cyan);box-shadow:0 0 14px #55eaff44}
+#game{width:100%;aspect-ratio:16/10;border:1px solid #32446f;border-radius:14px;overflow:hidden;box-shadow:0 0 50px #162b6b66,0 20px 80px #000;background:#080d24}canvas{display:block;width:100%!important;height:100%!important}
+.help{display:flex;justify-content:space-between;gap:12px;padding:10px 8px;color:#91a4c9;font-size:13px;font-weight:700}.help b{color:#e7f5ff}.help .accent{color:#ffb14a}
+@media(max-width:700px){.shell{padding:5px}.top{align-items:flex-start}.sub{display:none}.controls button{padding:7px}.help{font-size:11px;flex-direction:column}}
+</style>
+</head>
+<body><main class="shell">
+<header class="top"><div><div class="brand">TYPE <span>FIGHTER</span></div><div class="sub">DIGITE • LUTE • EVOLUA</div></div><div class="controls"><button id="start">▶ INICIAR LUTA</button><button id="sound">♫ SOM: ON</button><button id="reset">↻ REINICIAR</button></div></header>
+<div id="game"></div>
+<footer class="help"><span><b>COMO JOGAR:</b> digite a palavra exibida para atacar. Cada acerto aumenta seu combo.</span><span class="accent"><b>ATENÇÃO:</b> não pare! O inimigo ataca após alguns segundos sem digitar.</span></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script>
+(() => {
+const W=1280,H=800;
+const WORDS=['RAPIDEZ','ATAQUE','CAMPEAO','ENERGIA','VITORIA','IMPACTO','COMBO','PODER','AGILIDADE','DESTINO'];
+const DEFENDS=['ASD','JKL','FDS','KLA','SAF'];
+let sceneRef;
+class FightScene extends Phaser.Scene{
+ constructor(){super('fight');this.started=false;this.soundOn=true;this.playerHp=100;this.enemyHp=100;this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.ppm=0;this.elapsed=0;this.idle=0;this.warning=0;this.attackCooldown=0;this.defend='';this.defendTyped='';this.message='PRESSIONE INICIAR PARA LUTAR';this.flash=0;this.playerAction=0;this.enemyAction=0;this.round=1;this.particles=[];this.keys=[];}
+ create(){
+  sceneRef=this;this.bg=this.add.graphics();this.fx=this.add.graphics();this.fighters=this.add.graphics();this.hud=this.add.graphics();this.kb=this.add.graphics();this.drawBackground();this.drawKeyboard();
+  this.prompt=this.add.text(W/2,322,'',{fontFamily:'Orbitron',fontSize:'35px',fontStyle:'900',color:'#ffffff',stroke:'#071024',strokeThickness:8}).setOrigin(.5);
+  this.promptLabel=this.add.text(W/2,282,'DIGITE PARA ATACAR',{fontFamily:'Orbitron',fontSize:'15px',color:'#70eaff',letterSpacing:4}).setOrigin(.5);
+  this.status=this.add.text(W/2,390,this.message,{fontFamily:'Orbitron',fontSize:'15px',color:'#ffd76b',align:'center'}).setOrigin(.5);
+  this.hudText=this.add.text(40,24,'',{fontFamily:'Orbitron',fontSize:'14px',color:'#eaf6ff',lineSpacing:8});
+  this.rightText=this.add.text(W-40,24,'',{fontFamily:'Orbitron',fontSize:'14px',color:'#eaf6ff',align:'right',lineSpacing:8}).setOrigin(1,0);
+  this.timerText=this.add.text(W/2,115,'60',{fontFamily:'Orbitron',fontSize:'38px',fontStyle:'900',color:'#fff4ca'}).setOrigin(.5);
+  this.alert=this.add.text(W/2,470,'',{fontFamily:'Orbitron',fontSize:'25px',fontStyle:'900',color:'#ff537a',stroke:'#24061a',strokeThickness:6}).setOrigin(.5).setAlpha(0);
+  this.add.text(W/2,752,'TYPE FIGHTER  //  KEYBOARD WARRIORS',{fontFamily:'Orbitron',fontSize:'10px',color:'#6378a8',letterSpacing:3}).setOrigin(.5);
+  this.input.keyboard.on('keydown',e=>this.onKey(e));this.events.on('wake',()=>{});
+  this.paint();this.refreshText();
+ }
+ drawBackground(){
+  const g=this.bg;g.fillGradientStyle(0x101a48,0x101a48,0x090d27,0x090d27,1);g.fillRect(0,0,W,H);
+  // moon and distant skyline
+  g.fillStyle(0xb8e7ff,.16);g.fillCircle(640,145,92);g.fillStyle(0xc7eaff,.9);g.fillCircle(640,145,66);
+  g.fillStyle(0x192b60,1);for(let i=0;i<23;i++){let x=i*62-20,hh=70+(i*47%150);g.fillRect(x,245-hh,44,hh+130);g.fillStyle(0x5eeaff,.4);for(let j=0;j<4;j++)g.fillRect(x+8+j%2*16,255-hh+j*25,5,8);g.fillStyle(0x192b60,1);}
+  // pagoda
+  g.fillStyle(0x471d50,1);g.fillRect(1000,112,145,160);g.fillStyle(0xff8d45,1);for(let i=0;i<4;i++){let y=110+i*38,w=190-i*23;g.fillPoints([{x:1072-w/2,y:y+18},{x:1072,y:y-8},{x:1072+w/2,y:y+18},{x:1072+w/2-18,y:y+23},{x:1072-w/2+18,y:y+23}],true);g.fillRect(1060,y+20,25,19);}
+  // torii
+  g.fillStyle(0x8f2d58,1);g.fillRect(120,145,16,190);g.fillRect(270,145,16,190);g.fillRect(95,145,215,18);g.fillRect(80,126,245,17);
+  // floor perspective
+  g.fillStyle(0x111a38,1);g.fillPoints([{x:0,y:440},{x:W,y:440},{x:W,y:800},{x:0,y:800}],true);
+  g.lineStyle(2,0x294b80,.7);for(let i=0;i<13;i++){let y=445+i*i*2.4;g.lineBetween(0,y,W,y);}for(let i=-8;i<=8;i++){g.lineBetween(640,440,640+i*110,800);}
+  g.lineStyle(4,0x6b3b89,.9);g.lineBetween(0,520,W,520);g.lineStyle(2,0x51cfff,.7);g.lineBetween(0,530,W,530);
+  // blossoms
+  for(let i=0;i<42;i++){let x=(i*197)%W,y=170+(i*83)%330;g.fillStyle(i%2?0xff7cb9:0xffb5d6,.4);g.fillCircle(x,y,2+(i%3));}
+ }
+ drawKeyboard(){
+  const g=this.kb;g.clear();
+  // heavy isometric keyboard body
+  g.fillStyle(0x040817,.95);g.fillPoints([{x:120,y:605},{x:1160,y:605},{x:1230,y:720},{x:50,y:720}],true);
+  g.lineStyle(5,0x4e5d9b,1);g.strokePoints([{x:120,y:605},{x:1160,y:605},{x:1230,y:720},{x:50,y:720}],true);
+  g.fillStyle(0x1a2344,1);g.fillPoints([{x:120,y:595},{x:1160,y:595},{x:1200,y:690},{x:80,y:690}],true);
+  g.lineStyle(3,0xff8c39,.9);g.lineBetween(95,690,1185,690);g.lineStyle(3,0x35dfff,.9);g.lineBetween(115,700,1165,700);
+  const rows=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];const widths=[10,9,7];
+  rows.forEach((row,r)=>{let keyW=r===0?82:r===1?90:104,gap=9,start=640-(row.length*(keyW+gap)-gap)/2, y=615+r*34;[...row].forEach((ch,i)=>{let x=start+i*(keyW+gap);let active=ch===this.currentKey;g.fillStyle(active?0x174d69:0x0a1025,1);g.fillPoints([{x,y},{x:x+keyW,y},{x:x+keyW+8,y:y+13},{x:x+8,y:y+13}],true);g.fillStyle(active?0x57eaff:0x303c66,1);g.fillPoints([{x:x+5,y:y-8},{x:x+keyW-5,y:y-8},{x:x+keyW,y:y},{x,y}],true);g.lineStyle(1,active?0x7df5ff:0x56648c,1);g.strokePoints([{x:x+5,y:y-8},{x:x+keyW-5,y:y-8},{x:x+keyW,y:y},{x,y}],true);this.add.text(x+keyW/2,y-5,ch,{fontFamily:'Orbitron',fontSize:'14px',fontStyle:'bold',color:active?'#ffffff':'#a9badf'}).setOrigin(.5);});});
+  // spacebar
+  g.fillStyle(0x111a34,1);g.fillPoints([{x:440,y:718},{x:840,y:718},{x:850,y:738},{x:430,y:738}],true);g.lineStyle(2,0x6278b3,1);g.strokePoints([{x:440,y:718},{x:840,y:718},{x:850,y:738},{x:430,y:738}],true);
+ }
+ drawFighter(g,x,y,scale,enemy=false,pose=0){
+  g.save();g.translateCanvas; // no-op marker
+  const c=enemy?0x9a3de5:0xff7b24, dark=enemy?0x25133f:0x111a2a, light=enemy?0xd78cff:0xffb45c;
+  const sx=x,sy=y,s=scale;
+  // shadow
+  g.fillStyle(0x050817,.45);g.fillEllipse(sx,sy+7*s,140*s,20*s);
+  // legs and boots
+  g.fillStyle(dark,1);g.fillRoundedRect(sx-42*s,sy-82*s,36*s,88*s,12*s);g.fillRoundedRect(sx+8*s,sy-80*s,37*s,86*s,12*s);
+  g.fillStyle(enemy?0x3b225e:0x252b3b,1);g.fillRoundedRect(sx-47*s,sy-28*s,48*s,28*s,8*s);g.fillRoundedRect(sx+7*s,sy-27*s,50*s,27*s,8*s);
+  g.fillStyle(enemy?0xff4d9d:0xff8a30,1);g.fillRect(sx-44*s,sy-18*s,35*s,5*s);g.fillRect(sx+10*s,sy-18*s,36*s,5*s);
+  // torso
+  g.fillStyle(dark,1);g.fillRoundedRect(sx-48*s,sy-175*s,96*s,105*s,22*s);
+  g.fillStyle(c,1);g.fillPoints([{x:sx-47*s,y:sy-166*s},{x:sx-27*s,y:sy-181*s},{x:sx-5*s,y:sy-143*s},{x:sx-30*s,y:sy-103*s}],true);
+  g.fillStyle(light,1);g.fillRect(sx+23*s,sy-165*s,8*s,55*s);
+  // arms
+  g.fillStyle(c,1);g.fillRoundedRect(sx-68*s,sy-162*s,31*s,78*s,13*s);g.fillRoundedRect(sx+37*s,sy-160*s,31*s,78*s,13*s);
+  g.fillStyle(0x12182b,1);g.fillCircle(sx-53*s,sy-83*s,17*s);g.fillCircle(sx+52*s,sy-83*s,17*s);
+  // neck/head
+  g.fillStyle(0xd18b69,1);g.fillRoundedRect(sx-15*s,sy-194*s,30*s,28*s,8*s);g.fillStyle(0xe2a27e,1);g.fillCircle(sx,sy-218*s,34*s);
+  g.fillStyle(enemy?0x241638:0x17121a,1);g.fillEllipse(sx+2*s,sy-196*s,42*s,29*s);g.fillStyle(0xf1c1a0,1);g.fillRect(sx+8*s,sy-222*s,13*s,4*s);
+  g.fillStyle(0x15101a,1);g.fillRect(sx+9*s,sy-226*s,9*s,4*s);
+  if(!enemy){g.fillStyle(0x251a19,1);g.fillRoundedRect(sx-22*s,sy-209*s,44*s,28*s,10*s);g.fillStyle(0xe1a07c,1);g.fillCircle(sx,sy-220*s,31*s);g.fillStyle(0x251a19,1);g.fillRoundedRect(sx-20*s,sy-204*s,41*s,26*s,9*s);g.fillStyle(0xf1c1a0,1);g.fillRect(sx+9*s,sy-225*s,10*s,4*s);}
+  // fists, guard pose / punch
+  g.fillStyle(enemy?0xc48bff:0xffd0a1,1);let punch=pose===2?45*s:0;g.fillCircle(sx-55*s,sy-82*s,16*s);g.fillCircle(sx+55*s+punch,sy-83*s,17*s);
+  g.fillStyle(enemy?0xff4d9d:0xffa02c,1);g.fillCircle(sx+55*s+punch,sy-83*s,9*s);
+  if(pose===2){g.lineStyle(7,enemy?0xd45cff:0xffa238,.8);g.lineBetween(sx+65*s,sy-84*s,sx+130*s,sy-80*s);}
+ }
+ paint(){
+  this.fighters.clear();this.fx.clear();this.drawFighter(this.fighters,340,530,1.18,false,this.playerAction);this.drawFighter(this.fighters,940,530,1.18,true,this.enemyAction);
+  // health bars + HUD
+  const g=this.hud;g.clear();g.fillStyle(0x080e22,.9);g.fillRoundedRect(30,25,390,76,12);g.fillRoundedRect(860,25,390,76,12);
+  g.fillStyle(0x263554,1);g.fillRoundedRect(50,65,345,18,9);g.fillRoundedRect(885,65,345,18,9);
+  g.fillStyle(0xff8b30,1);g.fillRoundedRect(50,65,345*this.playerHp/100,18,9);g.fillStyle(0xd72d70,1);g.fillRoundedRect(885,65,345*this.enemyHp/100,18,9);
+  g.lineStyle(2,0x6ceaff,.8);g.strokeRoundedRect(30,25,390,76,12);g.lineStyle(2,0xff5e9e,.8);g.strokeRoundedRect(860,25,390,76,12);
+  g.fillStyle(0xffffff,1);g.fillCircle(62,48,8);g.fillCircle(897,48,8);
+  g.fillStyle(0x111a33,1);g.fillRoundedRect(540,28,200,75,16);g.lineStyle(2,0x6175b7,1);g.strokeRoundedRect(540,28,200,75,16);
+  g.fillStyle(0x6ceaff,.5);g.fillRoundedRect(40,110,185,50,8);g.fillRoundedRect(1055,110,185,50,8);
+  if(this.warning>0){g.fillStyle(0xff244d,.15+Math.sin(this.elapsed*16)*.1);g.fillRoundedRect(360,175,560,54,13);g.lineStyle(3,0xff3d66,1);g.strokeRoundedRect(360,175,560,54,13);}
+  this.hudText.setText('ROBINHO\nHP  '+Math.ceil(this.playerHp)+'%     COMBO x'+this.combo+'\nPONTOS  '+this.score);
+  this.rightText.setText('SOMBRA NINJA\nHP  '+Math.ceil(this.enemyHp)+'%     FASE '+this.round+'\nPRECISÃO  '+this.accuracy()+'%');
+  this.timerText.setText(String(Math.max(0,60-Math.floor(this.elapsed))));
+  this.prompt.setText(this.typed+'  '+this.word.slice(this.typed.length));
+  this.prompt.setColor(this.warning>0?'#ff6c8a':'#ffffff');
+  this.status.setText(this.defend?'DEFENDA! DIGITE: '+this.defend:this.message);
+  this.alert.setText(this.warning>0?'⚠ O INIMIGO ATACA!':'');
+  this.alert.setAlpha(this.warning>0?1:0);
+ }
+ accuracy(){let n=this.hits+this.errors;return n?Math.round(this.hits/n*100):100;}
+ refreshText(){this.paint();}
+ onKey(e){
+  if(!this.started||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key.length!==1)return;
+  const ch=e.key.toUpperCase();if(!/[A-ZÇ]/.test(ch))return;
+  this.idle=0;
+  if(this.defend){const expected=this.defend[this.defendTyped.length];if(ch===expected){this.defendTyped+=ch;if(this.defendTyped===this.defend){this.defend='';this.defendTyped='';this.warning=0;this.message='DEFESA PERFEITA!';this.score+=100;this.combo++;this.burst(640,430,0x55eaff,24);this.sound(620,.1);}}else{this.errors++;this.combo=0;this.defendTyped='';}this.paint();return;}
+  const expected=this.word[this.typed.length];
+  if(ch===expected){this.typed+=ch;this.hits++;this.playerAction=2;this.time.delayedCall(180,()=>{this.playerAction=0;});this.sound(420+this.typed.length*35,.06);this.burst(390,440,0xffa13a,5);
+   if(this.typed===this.word){this.combo++;this.score+=this.word.length*100*this.combo;this.enemyHp=Math.max(0,this.enemyHp-(8+this.combo*1.7));this.typed='';this.word=WORDS[Phaser.Math.Between(0,WORDS.length-1)];this.playerAction=2;this.burst(900,420,0xff8a35,22);this.message=this.combo>=3?'SUPER COMBO!':'GOLPE CONECTADO!';if(this.enemyHp<=0){this.enemyHp=100;this.round++;this.score+=1000;this.message='K.O. — NOVO DESAFIO!';this.playerHp=Math.min(100,this.playerHp+12);}}
+  }else{this.errors++;this.combo=0;this.typed='';this.message='ERROU! RECUPERE O RITMO';this.sound(110,.12);}
+  this.paint();
+ }
+ burst(x,y,color,n){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=40+Math.random()*190;this.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.35+Math.random()*.4,color});}}
+ sound(freq,dur){if(!this.soundOn)return;try{let c=this.audio||(this.audio=new(window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type='sawtooth';g.gain.setValueAtTime(.045,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);}catch(e){}}
+ update(t,dt){
+  if(!this.started)return;let d=dt/1000;this.elapsed+=d;this.idle+=d;this.attackCooldown=Math.max(0,this.attackCooldown-d);
+  if(this.warning>0){this.warning-=d;if(this.warning<=0&&this.defend){this.playerHp=Math.max(0,this.playerHp-14);this.defend='';this.defendTyped='';this.combo=0;this.enemyAction=2;this.message='VOCÊ FOI ATINGIDO!';this.flash=.25;this.sound(80,.25);this.burst(340,430,0xff315b,20);this.attackCooldown=2.4;}}
+  if(!this.defend&&this.idle>3.8&&this.attackCooldown<=0&&this.playerHp>0){this.warning=1.15;this.defend=DEFENDS[Phaser.Math.Between(0,DEFENDS.length-1)];this.defendTyped='';this.enemyAction=2;this.message='SEJA RÁPIDO PARA SE DEFENDER!';this.idle=0;this.sound(170,.25);}
+  this.flash=Math.max(0,this.flash-d);this.particles=this.particles.filter(p=>p.life>0);this.particles.forEach(p=>{p.x+=p.vx*d;p.y+=p.vy*d;p.vy+=180*d;p.life-=d;});
+  this.paint();this.fx.clear();this.particles.forEach(p=>{this.fx.fillStyle(p.color,p.life*2);this.fx.fillCircle(p.x,p.y,3+4*p.life);});
+  if(this.flash>0){this.fx.fillStyle(0xff1e53,this.flash*1.4);this.fx.fillRect(0,0,W,H);}
+  if(this.elapsed>=60){this.started=false;this.message='FIM DE TEMPO — CLIQUE REINICIAR';this.paint();}
+  if(this.playerHp<=0){this.started=false;this.message='FIM DE JOGO — TENTE NOVAMENTE';this.paint();}
+ }
+ start(){this.started=true;this.elapsed=0;this.idle=0;this.playerHp=100;this.enemyHp=100;this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.warning=0;this.defend='';this.round=1;this.message='LUTE!';this.paint();}
+ toggleSound(){this.soundOn=!this.soundOn;return this.soundOn;}
+}
+const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#080d24',antialias:true,render:{pixelArt:false,roundPixels:false},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[FightScene]});
+document.getElementById('start').onclick=()=>sceneRef&&sceneRef.start();
+document.getElementById('reset').onclick=()=>sceneRef&&sceneRef.start();
+document.getElementById('sound').onclick=e=>{if(sceneRef){let on=sceneRef.toggleSound();e.currentTarget.textContent=on?'♫ SOM: ON':'♫ SOM: OFF';}};
+})();
+</script></body></html>
