@@ -131,8 +131,8 @@ class FightScene extends Phaser.Scene{
  burst(x,y,color,n){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=40+Math.random()*190;this.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.35+Math.random()*.4,color});}}
  sound(freq,dur){if(!this.soundOn)return;try{let c=this.audio||(this.audio=new(window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type='sawtooth';g.gain.setValueAtTime(.045,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);}catch(e){}}
  update(t,dt){
-  if(!this.started)return;let d=dt/1000;this.elapsed+=d;this.idle+=d;this.attackCooldown=Math.max(0,this.attackCooldown-d);
-  if(this.paused)return;\n  if(this.warning>0){this.warning-=d;if(this.warning<=0&&this.defend){this.playerHp=Math.max(0,this.playerHp-14);this.defend='';this.defendTyped='';this.combo=0;this.enemyAction=2;this.time.delayedCall(380,()=>this.enemyAction=0);this.message='VOCÊ FOI ATINGIDO!';this.flash=.25;this.sound(80,.25);this.burst(340,430,0xff315b,20);this.attackCooldown=this.difficulty==='rookie'?3.2:this.difficulty==='master'?1.7:2.4;}}
+  if(!this.started||this.paused)return;let d=dt/1000;this.elapsed+=d;this.idle+=d;this.attackCooldown=Math.max(0,this.attackCooldown-d);
+  if(this.warning>0){this.warning-=d;if(this.warning<=0&&this.defend){this.playerHp=Math.max(0,this.playerHp-14);this.defend='';this.defendTyped='';this.combo=0;this.enemyAction=2;this.time.delayedCall(380,()=>this.enemyAction=0);this.message='VOCÊ FOI ATINGIDO!';this.flash=.25;this.sound(80,.25);this.burst(340,430,0xff315b,20);this.attackCooldown=this.difficulty==='rookie'?3.2:this.difficulty==='master'?1.7:2.4;}}
   if(!this.defend&&this.idle>3.8&&this.attackCooldown<=0&&this.playerHp>0){this.warning=this.difficulty==='rookie'?2.8:this.difficulty==='master'?1.75:2.25;this.defend=DEFENDS[Phaser.Math.Between(0,DEFENDS.length-1)];this.defendTyped='';this.enemyAction=2;this.message='SEJA RÁPIDO PARA SE DEFENDER!';this.idle=0;this.sound(170,.25);}
   this.flash=Math.max(0,this.flash-d);this.particles=this.particles.filter(p=>p.life>0);this.particles.forEach(p=>{p.x+=p.vx*d;p.y+=p.vy*d;p.vy+=180*d;p.life-=d;});
   this.paint();this.fx.clear();this.particles.forEach(p=>{this.fx.fillStyle(p.color,p.life*2);this.fx.fillCircle(p.x,p.y,3+4*p.life);});
@@ -141,11 +141,15 @@ class FightScene extends Phaser.Scene{
   if(this.playerHp<=0){this.started=false;this.message='FIM DE JOGO — TENTE NOVAMENTE';this.paint();}
  }
  start(){this.started=true;this.paused=false;this.elapsed=0;this.idle=0;this.playerHp=100;this.enemyHp=100;this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.warning=0;this.defend='';this.round=1;this.message='LUTE!';this.paint();}
- togglePause(){if(!this.started)return;this.paused=!this.paused;this.message=this.paused?'JOGO PAUSADO':'VOLTOU AO COMBATE!';this.paint();document.getElementById('pause').textContent=this.paused?'▶ CONTINUAR':'Ⅱ PAUSAR';}\n setDifficulty(value){this.difficulty=value;}\n toggleSound(){this.soundOn=!this.soundOn;return this.soundOn;}
+ togglePause(){if(!this.started)return;this.paused=!this.paused;this.message=this.paused?'JOGO PAUSADO':'VOLTOU AO COMBATE!';this.paint();document.getElementById('pause').textContent=this.paused?'▶ CONTINUAR':'Ⅱ PAUSAR';}
+ setDifficulty(value){this.difficulty=value;}
+ toggleSound(){this.soundOn=!this.soundOn;return this.soundOn;}
 }
 const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#080d24',antialias:true,render:{pixelArt:false,roundPixels:false},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[FightScene]});
 document.getElementById('start').onclick=()=>sceneRef&&sceneRef.start();
-document.getElementById('reset').onclick=()=>sceneRef&&sceneRef.start();\ndocument.getElementById('pause').onclick=()=>sceneRef&&sceneRef.togglePause();\ndocument.getElementById('difficulty').onchange=e=>sceneRef&&sceneRef.setDifficulty(e.target.value);
+document.getElementById('reset').onclick=()=>sceneRef&&sceneRef.start();
+document.getElementById('pause').onclick=()=>sceneRef&&sceneRef.togglePause();
+document.getElementById('difficulty').onchange=e=>sceneRef&&sceneRef.setDifficulty(e.target.value);
 document.getElementById('sound').onclick=e=>{if(sceneRef){let on=sceneRef.toggleSound();e.currentTarget.textContent=on?'♫ SOM: ON':'♫ SOM: OFF';}};
 })();
 </script></body></html>
