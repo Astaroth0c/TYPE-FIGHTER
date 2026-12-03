@@ -1,158 +1,85 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TYPE FIGHTER — Arcade Typing</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b18">
+<title>TYPE FIGHTER — The Keyboard Warriors</title>
 <style>
-:root{--gold:#ffd34e;--cyan:#43d9ff;--red:#ff4d63;--bg:#080b16}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 0%,#25204b 0,#0c1020 48%,#050710 100%);color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px}
-.game{width:min(1050px,100%);border:2px solid #58628b;border-radius:16px;overflow:hidden;background:#0b1020;box-shadow:0 0 35px #151c45,0 0 90px #38205a55}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:linear-gradient(90deg,#171d3c,#29183e,#171d3c);border-bottom:2px solid #505b8b}
-.logo{font-weight:1000;letter-spacing:3px;font-size:clamp(20px,4vw,32px);color:var(--gold);text-shadow:3px 3px #8d342e,0 0 16px #ffb52e88}
-.sub{font-size:10px;letter-spacing:3px;color:#a9b4da;margin-top:3px}
-.round{font-weight:900;color:#fff;border:1px solid #6573a9;padding:8px 13px;border-radius:6px}
-.arena{height:270px;position:relative;overflow:hidden;background:linear-gradient(#171b3c 0%,#29204a 55%,#10182b 56%,#090d19 100%)}
-.sun{position:absolute;width:155px;height:155px;border-radius:50%;background:linear-gradient(#ffcf62,#ff6b54);top:30px;left:50%;transform:translateX(-50%);opacity:.65;box-shadow:0 0 45px #ff764c}
-.city{position:absolute;bottom:55px;width:100%;height:100px;background:linear-gradient(135deg,transparent 0 5%,#11162b 5% 12%,transparent 12% 17%,#11162b 17% 24%,transparent 24% 30%,#11162b 30% 37%,transparent 37% 44%,#11162b 44% 51%,transparent 51% 57%,#11162b 57% 64%,transparent 64% 70%,#11162b 70% 77%,transparent 77% 83%,#11162b 83% 90%,transparent 90%);opacity:.9}
-.floor{position:absolute;bottom:0;height:60px;width:100%;background:repeating-linear-gradient(90deg,#151d32 0 50px,#202944 50px 52px);border-top:3px solid #68729b}
-.fighter{position:absolute;bottom:48px;width:100px;height:150px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 8px 4px #0009);transition:transform .12s}
-.fighter.left{left:18%;}.fighter.right{right:18%;transform:scaleX(-1)}
-.body{position:relative;width:52px;height:82px;background:linear-gradient(90deg,#e7473f,#8f1f36);border:3px solid #220f25;border-radius:15px 15px 8px 8px}
-.body:before{content:"";position:absolute;width:42px;height:42px;border-radius:50%;background:#f0b78c;border:3px solid #301c2b;top:-42px;left:2px}
-.body:after{content:"";position:absolute;width:22px;height:12px;background:#f0b78c;top:20px;left:-22px;border:3px solid #301c2b;border-radius:8px;box-shadow:72px 0 #f0b78c}
-.legs{position:absolute;bottom:0;width:60px;height:44px;border-left:13px solid #252c4d;border-right:13px solid #252c4d}
-.right .body{background:linear-gradient(90deg,#3286db,#173a88)}
-.hud{position:absolute;top:15px;left:20px;right:20px;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
-.health{height:15px;background:#351d35;border:2px solid #f3d68b;transform:skewX(-15deg);overflow:hidden}.health.rightbar{transform:skewX(15deg)}
-.fill{height:100%;width:100%;background:linear-gradient(90deg,#65e56d,#d9ed57);transition:width .25s}
-.rightbar .fill{margin-left:auto;background:linear-gradient(90deg,#e8d04d,#ff684f)}
-.vs{font-weight:1000;color:var(--gold);text-shadow:2px 2px #b33;font-size:20px}
-.names{display:flex;justify-content:space-between;font-size:11px;font-weight:bold;letter-spacing:1px;margin-top:5px}
-.prompt{position:relative;z-index:2;text-align:center;padding-top:72px}
-.prompt .label{font-size:11px;color:#c7cce8;letter-spacing:3px;font-weight:bold}
-.sequence{display:flex;justify-content:center;gap:8px;margin:12px auto}
-.keycap{width:42px;height:48px;border:2px solid #9da9d7;border-radius:7px;background:linear-gradient(#313d67,#151d39);display:grid;place-items:center;font-size:25px;font-weight:900;color:white;box-shadow:0 4px #070b17}
-.keycap.done{background:linear-gradient(#ffe36d,#e68d2e);color:#29132b;border-color:#fff0a4;box-shadow:0 0 18px #ffcc45}
-.message{height:24px;font-weight:1000;color:var(--gold);font-size:18px;text-shadow:2px 2px #9b304a;letter-spacing:2px}
-.panel{padding:18px 22px 22px;background:#0d1427}
-.stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px;color:#b9c4e8;font-size:13px}
-.stats strong{color:#fff}
-.keyboard{max-width:690px;margin:0 auto;display:grid;gap:6px}
-.rowkeys{display:flex;justify-content:center;gap:5px}
-.key{height:42px;min-width:38px;flex:1;max-width:54px;border:1px solid #59658f;border-radius:6px;background:linear-gradient(#303b60,#171f3a);color:#e9edff;font-weight:bold;box-shadow:0 3px #050812;display:grid;place-items:center}
-.key.active{background:linear-gradient(#ffe26a,#e98b2c);color:#26152b;border-color:#fff1a5;box-shadow:0 0 15px #ffca43;transform:translateY(-2px)}
-.key.space{max-width:300px;flex:4;font-size:11px;color:#aeb9dd}
-.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
-button{cursor:pointer;border:0;border-radius:7px;padding:11px 18px;font-weight:900;letter-spacing:1px}
-.primary{background:linear-gradient(#ffdf68,#f49b36);color:#28152a;box-shadow:0 4px #8e452d}
-.secondary{background:#222d50;color:#dce5ff;border:1px solid #59658f}
-.hint{text-align:center;color:#8490b9;font-size:11px;margin-top:13px}
-.overlay{position:absolute;inset:0;display:none;place-items:center;background:#050817bb;z-index:5;text-align:center}
-.overlay.show{display:grid}
-.overlay h2{font-size:clamp(35px,8vw,70px);margin:0;color:var(--gold);text-shadow:4px 4px #a52f48,0 0 25px #ffcf4e}
-.overlay p{font-weight:bold;letter-spacing:2px}
-.shake{animation:shake .25s linear}
-@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-7px,2px)}40%{transform:translate(7px,-2px)}60%{transform:translate(-5px,1px)}80%{transform:translate(5px,-1px)}}
-.flash:after{content:"";position:absolute;inset:0;background:#fff;animation:flash .18s forwards;pointer-events:none}
-@keyframes flash{from{opacity:.75}to{opacity:0}}
-/* Isometric keyboard upgrade */
-.keyboard-stage{position:relative;max-width:850px;margin:25px auto 10px;padding:8px 12px 30px;perspective:1000px}
-.keyboard-caption{display:flex;justify-content:space-between;max-width:700px;margin:0 auto 16px;color:#91a5df;font-size:10px;font-weight:900;letter-spacing:3px}
-.keyboard{position:relative;z-index:2;max-width:720px;gap:9px;transform:rotateX(13deg) rotateZ(-2deg);transform-style:preserve-3d;padding:0 10px}
-.rowkeys{gap:8px}
-.key{height:58px;max-width:62px;min-width:40px;border:1px solid #8292c4;border-radius:9px;background:linear-gradient(145deg,#53648e 0%,#303d67 38%,#151d39 100%);color:#f3f5ff;font-size:17px;box-shadow:0 7px 0 #080d1d,0 10px 13px #0009,inset 0 2px 2px #ffffff35;position:relative;transform:translateZ(5px);transition:transform .08s,background .08s,box-shadow .08s}
-.key:after{content:"";position:absolute;inset:4px;border:1px solid #ffffff12;border-radius:5px;pointer-events:none}
-.key.active{background:linear-gradient(145deg,#fff29a,#ffc33d 50%,#df7629);color:#27172a;border-color:#fff3b0;box-shadow:0 3px 0 #8c3e27,0 0 22px #ffca43, inset 0 2px 3px #fff9;transform:translateY(4px) translateZ(2px)}
-.key.space{height:54px;max-width:380px;box-shadow:0 7px 0 #080d1d,0 10px 13px #0009,inset 0 2px 2px #ffffff35}
-.keyboard-base{position:absolute;z-index:1;left:5%;right:5%;height:42px;bottom:9px;background:linear-gradient(90deg,#10182e,#303d65,#10182e);border:1px solid #6576a8;border-radius:12px;transform:rotateX(13deg) rotateZ(-2deg) translateY(10px);box-shadow:0 14px 22px #0009,0 0 24px #4057a355}
-.panel{padding-top:10px}
-.stats{max-width:760px;margin:0 auto 18px;padding:10px 14px;border:1px solid #29385f;border-radius:9px;background:linear-gradient(90deg,#121d38,#1b2041,#121d38);box-shadow:inset 0 0 20px #354b8b22}
-@media(max-width:600px){body{padding:5px}.arena{height:250px}.fighter.left{left:5%}.fighter.right{right:5%}.fighter{transform:scale(.8)}.fighter.right{transform:scaleX(-1) scale(.8)}.key{min-width:24px;height:37px;font-size:12px}.rowkeys{gap:3px}.keycap{width:34px;height:40px;font-size:21px}.panel{padding:14px 9px}.hud{left:10px;right:10px}}
-</style>
-</head>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700;800&display=swap');
+:root{--bg:#080a16;--panel:#10152b;--line:#303b66;--cyan:#54eaff;--pink:#ff4e83;--gold:#ffd76a;--green:#7dffb0;--muted:#929cbd;--font:'Rajdhani',Arial,sans-serif;--display:'Orbitron',Arial,sans-serif}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;padding:18px;color:#f7f8ff;font-family:var(--font);background:radial-gradient(ellipse at 50% -10%,#30315e 0,#12152b 38%,#070914 78%);display:flex;justify-content:center;align-items:flex-start}
+button{font:inherit;color:inherit;cursor:pointer}.shell{width:min(1180px,100%);border:1px solid #485487;border-radius:18px;overflow:hidden;background:#090d1c;box-shadow:0 24px 90px #000b,0 0 55px #6254ff22}
+.topbar{height:72px;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(100deg,#151c3c,#21183c 55%,#151c3c);border-bottom:1px solid #47517d}
+.brand{display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;display:grid;place-items:center;border:2px solid var(--gold);transform:rotate(45deg);box-shadow:0 0 20px #ffc64b55}.brandmark span{transform:rotate(-45deg);font:900 23px var(--display);color:var(--gold)}.brand h1{margin:0;font:900 clamp(17px,3vw,25px) var(--display);letter-spacing:2px;color:#fff;text-shadow:0 0 16px #6a8dff77}.brand small{display:block;color:#9da9d2;letter-spacing:3px;font-size:10px;margin-top:3px}.topright{display:flex;gap:9px;align-items:center}.chip{border:1px solid #4b5788;background:#111831;padding:7px 11px;border-radius:7px;color:#b9c5eb;font-size:12px;letter-spacing:1px}.chip b{color:var(--gold);font-family:var(--display)}
+main{padding:15px}.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:12px}.fighter-hud{min-width:0}.fighter-hud.right{text-align:right}.fighter-name{display:flex;justify-content:space-between;align-items:center;font:800 13px var(--display);letter-spacing:1px;margin-bottom:6px}.right .fighter-name{flex-direction:row-reverse}.fighter-name em{font-style:normal;color:var(--muted);font:700 11px var(--font)}.health{height:13px;background:#291a31;border:1px solid #75506d;transform:skewX(-13deg);padding:2px;box-shadow:0 0 12px #000}.health>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff416c,#ffae69);box-shadow:0 0 12px #ff537c;transition:width .2s}.right .health>i{margin-left:auto;background:linear-gradient(90deg,#39d9ff,#7b9bff);box-shadow:0 0 12px #42dfff}.vs{font:900 16px var(--display);color:var(--gold);text-shadow:0 0 14px #ffbf45}
+.arena{height:clamp(235px,32vw,330px);position:relative;overflow:hidden;border:1px solid #4a477e;border-radius:12px;background:linear-gradient(180deg,#10183a 0%,#20224c 53%,#15182f 54%,#0b1020 100%);isolation:isolate}
+.arena:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 74px,#9b8dff0b 75px 76px),linear-gradient(180deg,transparent 50%,#a0a9ff12 50.3%,transparent 51%);z-index:-1}
+.neon-sun{position:absolute;width:240px;height:240px;border-radius:50%;left:50%;top:24px;transform:translateX(-50%);background:linear-gradient(180deg,#ff78a6,#7c5bff 65%,#292e70);opacity:.27;filter:blur(1px);box-shadow:0 0 70px #9c5dff66}
+.sun-lines{position:absolute;left:0;right:0;top:115px;height:110px;background:repeating-linear-gradient(180deg,transparent 0 12px,#11162b 13px 18px);opacity:.42}
+.city{position:absolute;bottom:75px;left:0;right:0;height:115px;opacity:.58;background:linear-gradient(90deg,transparent 0 3%,#11182f 3% 8%,transparent 8% 10%,#171d3c 10% 17%,transparent 17% 21%,#121a35 21% 28%,transparent 28% 33%,#1b2040 33% 39%,transparent 39% 60%,#1a1c3d 60% 67%,transparent 67% 71%,#131a36 71% 79%,transparent 79% 82%,#1c2040 82% 91%,transparent 91%);clip-path:polygon(0 30%,8% 30%,8% 10%,17% 10%,17% 45%,25% 45%,25% 0,33% 0,33% 37%,42% 37%,42% 18%,50% 18%,50% 50%,60% 50%,60% 15%,69% 15%,69% 39%,77% 39%,77% 5%,86% 5%,86% 31%,100% 31%,100% 100%,0 100%)}
+.floor{position:absolute;bottom:0;height:85px;left:0;right:0;background:linear-gradient(180deg,#151a36,#090d1d);border-top:2px solid #6c5bc2;box-shadow:0 -7px 25px #9b62ff25}
+.floor:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 64px,#6c70c51c 65px 66px),repeating-linear-gradient(0deg,transparent 0 19px,#6c70c51c 20px 21px);transform:perspective(120px) rotateX(18deg);transform-origin:top}
+.stage-label{position:absolute;top:13px;left:16px;color:#aab4dc;font:700 10px var(--display);letter-spacing:2px}.stage-label span{color:var(--gold)}
+.character{position:absolute;bottom:58px;width:130px;height:190px;z-index:2;filter:drop-shadow(0 15px 10px #050713aa);transition:transform .16s}.character.player{left:16%;--suit:#1ed8eb;--dark:#12607c;--glow:#52f4ff}.character.enemy{right:16%;--suit:#fa4d83;--dark:#76234e;--glow:#ff679b;transform:scaleX(-1)}.character .aura{position:absolute;bottom:0;left:5px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--glow) 0,transparent 68%);opacity:.18;filter:blur(9px)}.head{position:absolute;top:8px;left:44px;width:44px;height:48px;border-radius:40% 40% 43% 43%;background:linear-gradient(120deg,#f2c7a7,#9e6b6b);border:3px solid #24233d;z-index:4}.head:before{content:"";position:absolute;left:5px;top:14px;width:31px;height:8px;border-radius:5px;background:#151a30;box-shadow:0 0 8px var(--glow)}.hair{position:absolute;top:3px;left:41px;width:49px;height:20px;background:#1a1930;border-radius:60% 60% 20% 20%;z-index:5}.torso{position:absolute;top:52px;left:25px;width:82px;height:83px;background:linear-gradient(110deg,var(--suit),var(--dark));clip-path:polygon(20% 0,80% 0,100% 25%,86% 100%,14% 100%,0 25%);border:2px solid #10162e}.torso:after{content:"";position:absolute;left:35px;top:12px;width:12px;height:46px;background:#ffffff38;transform:skew(-12deg)}.belt{position:absolute;top:124px;left:34px;width:65px;height:12px;background:#20233c;border:2px solid var(--glow);z-index:4}.arm{position:absolute;top:58px;width:26px;height:77px;background:linear-gradient(90deg,var(--dark),var(--suit));border:3px solid #20223b;border-radius:14px;transform-origin:top center;z-index:1}.arm.one{left:16px;transform:rotate(28deg)}.arm.two{right:12px;transform:rotate(-43deg)}.fist{position:absolute;bottom:-7px;left:-3px;width:31px;height:29px;border-radius:40%;background:linear-gradient(135deg,#f0c5a7,#9e6966);border:3px solid #25243e}.leg{position:absolute;top:130px;width:31px;height:55px;background:linear-gradient(90deg,#262b51,#10152c);border:3px solid #252642;border-radius:8px 8px 14px 14px;transform-origin:top}.leg.one{left:36px;transform:rotate(9deg)}.leg.two{left:67px;transform:rotate(-13deg)}.boot{position:absolute;bottom:-2px;left:-5px;width:41px;height:17px;border-radius:9px 5px 4px 4px;background:#080d1e;border:2px solid var(--glow)}.character.player.punch{animation:punch .32s ease}.character.enemy.hit{animation:hit .32s ease}.character.enemy.ko{transform:scaleX(-1) rotate(78deg) translateY(22px);filter:grayscale(1) brightness(.55);transform-origin:bottom center}.character.player.win{animation:win .65s ease infinite alternate}
+@keyframes punch{0%,100%{transform:translateX(0)}40%{transform:translateX(50px) scale(1.06)}}@keyframes hit{0%,100%{transform:scaleX(-1) translateX(0)}35%{transform:scaleX(-1) translateX(25px) rotate(-8deg)}}@keyframes win{to{transform:translateY(-9px)}}.enemy.ko{animation:none}
+.impact{position:absolute;z-index:5;left:69%;top:38%;font:900 30px var(--display);color:var(--gold);text-shadow:0 0 20px #ff7b3d,3px 3px #6c2350;transform:scale(.2);opacity:0;pointer-events:none}.impact.show{animation:impact .65s ease-out}@keyframes impact{20%{opacity:1;transform:scale(1.4) rotate(-8deg)}100%{opacity:0;transform:scale(1.9) translateY(-25px)}}
+.center-call{position:absolute;z-index:6;left:50%;top:48%;transform:translate(-50%,-50%);font:900 clamp(19px,4vw,34px) var(--display);color:var(--gold);letter-spacing:3px;text-shadow:0 0 22px #ff9e36;white-space:nowrap;pointer-events:none}
+.arena-bottom{position:absolute;bottom:12px;left:16px;right:16px;display:flex;justify-content:space-between;color:#aab4d5;font:700 10px var(--display);letter-spacing:1px;z-index:4}.arena-bottom b{color:var(--cyan)}
+.gamegrid{display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:12px;margin-top:12px}.battle-panel,.side-panel{border:1px solid #333e69;border-radius:11px;background:linear-gradient(145deg,#151b35,#0e1327);padding:13px}.prompt-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#aab4d2;font:700 11px var(--display);letter-spacing:1.4px}.prompt-top strong{color:var(--gold)}.prompt{margin:9px 0 10px;min-height:66px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;padding:10px;border:1px solid #39456f;border-radius:9px;background:radial-gradient(ellipse at center,#20294a,#11172c);box-shadow:inset 0 0 25px #050914}.letter{min-width:34px;height:43px;padding:0 8px;display:grid;place-items:center;border:1px solid #58658e;border-bottom-width:4px;border-radius:6px;background:linear-gradient(180deg,#303b61,#1b2443);font:800 22px var(--display);color:#dbe5ff;text-transform:uppercase;box-shadow:0 3px 0 #0a0f20;transition:.1s}.letter.done{color:#7dffb0;border-color:#3caa82;background:#123a3b;opacity:.7}.letter.current{color:#fff;border-color:var(--gold);background:linear-gradient(180deg,#6c5224,#382d23);box-shadow:0 0 18px #ffce5c88,0 3px 0 #0a0f20;transform:translateY(-4px)}.letter.wrong{animation:shake .22s}.space-word{width:10px}.inputrow{display:flex;gap:8px}.typebox{width:100%;min-width:0;background:#080d1c;border:1px solid #485782;border-radius:7px;padding:11px 13px;color:#fff;font:700 17px var(--font);outline:none}.typebox:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #54eaff1c}.typebox::placeholder{color:#667196}.action{border:1px solid #6170a2;border-radius:7px;padding:9px 13px;background:linear-gradient(180deg,#394779,#202b50);font:800 11px var(--display);letter-spacing:1px;white-space:nowrap}.action:hover{filter:brightness(1.2)}.action.primary{color:#141322;background:linear-gradient(180deg,#ffe58a,#ffad45);border-color:#fff0a5;box-shadow:0 0 18px #ffbd4a33}.action:disabled{opacity:.35;cursor:not-allowed}
+.feedback{height:24px;padding-top:5px;color:var(--muted);font-size:13px;font-weight:700}.feedback.good{color:var(--green)}.feedback.bad{color:#ff7996}.keyboard{margin-top:9px;padding:12px 10px 15px;border-radius:10px;border:1px solid #4c5784;background:linear-gradient(155deg,#30385b,#151c36 62%,#0a1022);box-shadow:0 9px 0 #070a16,0 13px 20px #0008,inset 0 1px #ffffff24;transform:perspective(700px) rotateX(7deg);transform-origin:top}.keyrow{display:flex;justify-content:center;gap:5px;margin:4px 0}.key{height:34px;min-width:clamp(20px,4vw,39px);flex:1;max-width:46px;border:1px solid #7582a8;border-bottom:4px solid #343d62;border-radius:5px;background:linear-gradient(180deg,#eef3ff,#aab6d7);color:#202846;font:800 12px var(--display);text-shadow:0 1px #fff;box-shadow:0 3px 4px #050816;display:grid;place-items:center;transition:.08s}.key.wide{max-width:75px;flex:1.7}.key.space{max-width:300px;flex:5}.key.active{background:linear-gradient(180deg,#fff0a3,#ffb52f);border-color:#fff4b4;color:#39220c;transform:translateY(3px);border-bottom-width:1px;box-shadow:0 0 15px #ffcc55}.key.pressed{transform:translateY(3px);border-bottom-width:1px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:10px;border:1px solid #313d66;border-radius:8px;background:#0b1124}.stat span{display:block;color:#8e9abb;font:700 9px var(--display);letter-spacing:1.3px}.stat b{display:block;margin-top:4px;font:800 22px var(--display);color:#fff}.stat b.gold{color:var(--gold)}.stat b.cyan{color:var(--cyan)}.side-title{font:800 11px var(--display);letter-spacing:1.5px;color:#aebbe1;margin:1px 0 10px}.mission{margin-top:12px;padding:11px;border:1px solid #3b456e;border-radius:8px;background:#111a32}.mission b{display:block;color:var(--gold);font:800 11px var(--display);margin-bottom:5px}.mission p{margin:0;color:#aab5d5;font-size:13px;line-height:1.25}.progress{height:6px;border-radius:8px;background:#252d4b;margin-top:9px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),#b47cff);transition:width .2s}.side-actions{display:flex;gap:7px;margin-top:10px}.side-actions .action{flex:1;padding:8px 5px;font-size:9px}
+.footer{padding:12px 18px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#69769c;font-size:11px}.footer b{color:#aab8df}.overlay{position:fixed;inset:0;z-index:20;background:#050714df;backdrop-filter:blur(9px);display:grid;place-items:center;padding:18px}.modal{width:min(540px,100%);padding:27px;border:1px solid #6472a6;border-radius:16px;background:radial-gradient(ellipse at 50% 0,#34335f,#151a34 60%,#0b1021);box-shadow:0 25px 100px #000c;text-align:center}.modal .eyebrow{font:800 10px var(--display);letter-spacing:4px;color:var(--cyan)}.modal h2{font:900 clamp(27px,6vw,42px) var(--display);margin:12px 0 8px;color:var(--gold);text-shadow:0 0 24px #ffb63e66}.modal p{color:#b7c2e2;line-height:1.5;font-size:16px}.modal .action{margin-top:12px;padding:13px 22px}.modal .fine{font-size:11px;color:#7e8bae;margin-top:14px}.hidden{display:none!important}.shake-screen{animation:screenShake .25s}@keyframes screenShake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(max-width:760px){body{padding:7px}.topbar{height:auto;padding:10px 12px}.chip.hide-mobile{display:none}main{padding:9px}.gamegrid{grid-template-columns:1fr}.side-panel{display:grid;grid-template-columns:1fr 1fr;gap:9px}.side-title{grid-column:1/-1;margin-bottom:0}.mission{margin:0}.side-actions{margin:0}.arena{height:245px}.character{transform:scale(.82);transform-origin:bottom center}.character.player{left:4%}.character.enemy{right:4%;transform:scaleX(-1) scale(.82)}.character.enemy.ko{transform:scaleX(-1) scale(.82) rotate(78deg)}.character.player.punch{animation:punchMobile .32s}.arena-bottom{font-size:8px}}@keyframes punchMobile{40%{transform:translateX(28px) scale(.87)}}@media(max-width:430px){.brand small{letter-spacing:1px;font-size:8px}.brandmark{width:34px;height:34px}.topright .chip{font-size:9px;padding:6px}.hud{gap:6px}.fighter-name{font-size:10px}.fighter-name em{font-size:9px}.vs{font-size:12px}.character{transform:scale(.7);transform-origin:bottom center}.character.enemy{transform:scaleX(-1) scale(.7)}.character.enemy.ko{transform:scaleX(-1) scale(.7) rotate(78deg)}.character.player.punch{animation:punchTiny .32s}.letter{min-width:27px;height:36px;font-size:17px;padding:0 5px}.prompt{min-height:58px}.key{height:29px;font-size:9px;min-width:16px}.keyrow{gap:3px}.battle-panel{padding:9px}.side-panel{padding:9px}.stat b{font-size:18px}}@keyframes punchTiny{40%{transform:translateX(18px) scale(.73)}}
+</style></head>
 <body>
-<div class="game" id="game">
-<header><div><div class="logo">TYPE FIGHTER</div><div class="sub">THE KEYBOARD WARRIORS</div></div><div class="round" id="round">ROUND 01</div></header>
-<section class="arena" id="arena">
-<div class="sun"></div><div class="city"></div><div class="floor"></div>
-<div class="hud"><div><div class="health"><div class="fill" id="playerHealth"></div></div><div class="names"><span>PLAYER 1</span><span id="playerScore">0 PTS</span></div></div><div class="vs">VS</div><div><div class="health rightbar"><div class="fill" id="enemyHealth"></div></div><div class="names"><span id="enemyScore">CPU</span><span>RIVAL</span></div></div></div>
-<div class="prompt"><div class="label" id="lessonLabel">TREINO DE COMBATE • SEQUÊNCIA 1</div><div class="sequence" id="sequence"></div><div class="message" id="message">READY?</div></div>
-<div class="fighter left" id="player"><div class="body"><div class="legs"></div></div></div>
-<div class="fighter right" id="enemy"><div class="body"><div class="legs"></div></div></div>
-<div class="overlay" id="overlay"><div><h2 id="overlayTitle">PERFECT!</h2><p id="overlayText">SEQUÊNCIA CONCLUÍDA</p><button class="primary" id="nextBtn">PRÓXIMO ROUND</button></div></div>
-</section>
-<section class="panel">
-<div class="stats"><span>PRECISÃO: <strong id="accuracy">100%</strong></span><span>COMBO: <strong id="combo">0</strong></span><span>PONTOS: <strong id="score">0</strong></span><span>ERROS: <strong id="errors">0</strong></span></div>
-<div class="keyboard-stage">
-  <div class="keyboard-caption"><span>TACTICAL KEYBOARD</span><span>FOLLOW THE GLOW</span></div>
-  <div class="keyboard" id="keyboard"></div>
-  <div class="keyboard-base"></div>
-</div>
-<div class="controls"><button class="primary" id="startBtn">COMEÇAR LUTA</button><button class="secondary" id="soundBtn">🔊 SOM: LIGADO</button><button class="secondary" id="resetBtn">REINICIAR</button></div>
-<div class="hint">Digite no teclado físico. Você também pode clicar nas teclas virtuais. Comece devagar: precisão primeiro, velocidade depois!</div>
-</section>
-</div>
+<div class="shell" id="shell">
+<header class="topbar"><div class="brand"><div class="brandmark"><span>TF</span></div><div><h1>TYPE FIGHTER</h1><small>THE KEYBOARD WARRIORS · ARCADE EDITION</small></div></div><div class="topright"><div class="chip hide-mobile">PLAYER <b>01</b></div><div class="chip">STAGE <b id="stageTop">01</b></div><div class="chip">BEST <b id="bestTop">0000</b></div></div></header>
+<main>
+<section class="hud"><div class="fighter-hud"><div class="fighter-name"><span>⚡ BYTE BRAWLER</span><em>PLAYER 1</em></div><div class="health"><i id="playerHealth"></i></div></div><div class="vs">VS</div><div class="fighter-hud right"><div class="fighter-name"><span>NEON RONIN</span><em id="enemyLabel">RIVAL 01</em></div><div class="health"><i id="enemyHealth"></i></div></div></section>
+<section class="arena" id="arena"><div class="neon-sun"></div><div class="sun-lines"></div><div class="city"></div><div class="stage-label">ARENA 01 <span>· NEON DISTRICT</span></div>
+<div class="character player" id="player"><div class="aura"></div><div class="hair"></div><div class="head"></div><div class="arm one"><div class="fist"></div></div><div class="arm two"><div class="fist"></div></div><div class="torso"></div><div class="belt"></div><div class="leg one"><div class="boot"></div></div><div class="leg two"><div class="boot"></div></div></div>
+<div class="character enemy" id="enemy"><div class="aura"></div><div class="hair"></div><div class="head"></div><div class="arm one"><div class="fist"></div></div><div class="arm two"><div class="fist"></div></div><div class="torso"></div><div class="belt"></div><div class="leg one"><div class="boot"></div></div><div class="leg two"><div class="boot"></div></div></div>
+<div class="impact" id="impact">POW!</div><div class="center-call" id="callout"></div><div class="floor"></div><div class="arena-bottom"><span>⚡ <b>TYPE FAST. FIGHT SMART.</b></span><span id="arenaStatus">READY TO FIGHT</span></div></section>
+<div class="gamegrid"><section class="battle-panel"><div class="prompt-top"><span id="lesson">ROUND 01 · AQUECIMENTO</span><strong id="timer">45.0s</strong></div><div class="prompt" id="prompt" aria-label="Palavra para digitar"></div><div class="inputrow"><input id="typebox" class="typebox" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite aqui ou use seu teclado físico..." disabled><button class="action primary" id="submit" disabled>ATACAR ↵</button></div><div class="feedback" id="feedback">Acerte a sequência para atacar!</div>
+<div class="keyboard" id="keyboard" aria-label="Teclado virtual"></div></section>
+<aside class="side-panel"><div class="side-title">COMBAT DATA</div><div class="stats"><div class="stat"><span>SCORE</span><b class="gold" id="score">00000</b></div><div class="stat"><span>COMBO</span><b class="cyan" id="combo">×0</b></div><div class="stat"><span>PRECISÃO</span><b id="accuracy">100%</b></div><div class="stat"><span>PPM</span><b id="wpm">0</b></div></div><div class="mission"><b id="missionTitle">MISSÃO · INICIANTE</b><p id="missionText">Domine as teclas da fileira central e acerte seu primeiro combo.</p><div class="progress"><i id="progress"></i></div></div><div class="side-actions"><button class="action" id="soundBtn">♫ SOM ON</button><button class="action" id="pauseBtn">Ⅱ PAUSAR</button><button class="action" id="restartBtn">↻ RESET</button></div></aside></div>
+</main><footer class="footer"><span><b>CONTROLES:</b> teclado físico ou clique nas teclas virtuais · Enter ataca</span><span>FEITO PARA TREINAR · <b>SEM PRESSA, SEM ERRO!</b></span></footer></div>
+<div class="overlay" id="intro"><div class="modal"><div class="eyebrow">ARCADE TRAINING SYSTEM · 199X</div><h2>READY<br>TO FIGHT?</h2><p>Entre na arena, acerte as sequências e transforme velocidade em poder. Cada tecla certa carrega seu golpe. Errou? Respira e tenta de novo.</p><button class="action primary" id="startBtn">▶ INICIAR COMBATE</button><div class="fine">DICA: use o teclado físico para jogar de verdade. O teclado virtual também funciona no clique.</div></div></div>
+<div class="overlay hidden" id="result"><div class="modal"><div class="eyebrow" id="resultEyebrow">COMBAT RESULT</div><h2 id="resultTitle">K.O.!</h2><p id="resultText"></p><button class="action primary" id="nextBtn">PRÓXIMA LUTA ▶</button></div></div>
+<div class="overlay hidden" id="pause"><div class="modal"><div class="eyebrow">SYSTEM PAUSED</div><h2>PAUSA</h2><p>Seu lutador está recuperando o fôlego.</p><button class="action primary" id="resumeBtn">VOLTAR À LUTA</button></div></div>
 <script>
-const lessons=[
- {label:"POSIÇÃO BASE • FILEIRA CENTRAL",seq:"ASDFG"},
- {label:"MÃO DIREITA • FILEIRA CENTRAL",seq:"JKLÇ"},
- {label:"COMBINAÇÃO • PRIMEIRO COMBO",seq:"ASDFJKL"},
- {label:"PALAVRA DE COMBATE",seq:"FADA"},
- {label:"PALAVRA DE COMBATE",seq:"GOLPE"},
- {label:"DESAFIO FINAL",seq:"CAMPEAO"}
-];
-const rows=["QWERTYUIOP","ASDFGHJKLÇ","ZXCVBNM"];
-let level=0,index=0,score=0,combo=0,errors=0,total=0,started=false,sound=true,health=100;
+(()=>{'use strict';
 const $=id=>document.getElementById(id);
-function renderKeyboard(){
- $("keyboard").innerHTML="";
- rows.forEach(r=>{let line=document.createElement("div");line.className="rowkeys";[...r].forEach(k=>{let b=document.createElement("div");b.className="key";b.textContent=k;b.dataset.key=k;b.onclick=()=>press(k);line.appendChild(b)});$("keyboard").appendChild(line)});
- let line=document.createElement("div");line.className="rowkeys";let sp=document.createElement("div");sp.className="key space";sp.textContent="ESPAÇO";sp.dataset.key=" ";line.appendChild(sp);$("keyboard").appendChild(line);
-}
-function render(){
- const seq=lessons[level].seq;
- $("lessonLabel").textContent=lessons[level].label+" • ROUND "+String(level+1).padStart(2,"0");
- $("sequence").innerHTML=[...seq].map((c,i)=>`<div class="keycap ${i<index?"done":""}">${c}</div>`).join("");
- document.querySelectorAll(".key").forEach(k=>k.classList.toggle("active",k.dataset.key===seq[index]));
- $("combo").textContent=combo;$("score").textContent=score;$("errors").textContent=errors;
- $("accuracy").textContent=(total?Math.round((total-errors)/total*100):100)+"%";
- $("playerScore").textContent=score+" PTS";$("playerHealth").style.width=Math.max(0,100-errors*4)+"%";
- $("enemyHealth").style.width=(100-(level/lessons.length)*100)+"%";
-}
-let audioCtx;
-function tone(freq=440,duration=.08,type="square",volume=.05){
- if(!sound)return;
- try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=volume;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.stop(audioCtx.currentTime+duration)}catch(e){}
-}
-function impact(){tone(110,.18,"sawtooth",.12);$("game").classList.remove("shake","flash");void $("game").offsetWidth;$("game").classList.add("shake","flash");$("player").style.transform="translateX(12px) scale(1.08)";setTimeout(()=>$("player").style.transform="",140)}
-function press(key){
- if(!started)return;
- key=key.toUpperCase();let expected=lessons[level].seq[index];total++;
- if(key===expected){
-  index++;combo++;score+=10+Math.min(combo,10)*2;tone(440+index*70,.06,"square",.04);
-  $("message").textContent=combo>=5?"SUPER COMBO!":combo>=3?"COMBO!":"HIT!";
-  $("enemy").style.filter="brightness(2) drop-shadow(0 0 14px #ffb43b)";setTimeout(()=>$("enemy").style.filter="",100);
-  if(index>=lessons[level].seq.length){
-   score+=100;impact();tone(740,.12,"square",.08);setTimeout(()=>tone(980,.2,"square",.08),100);
-   $("overlayTitle").textContent=errors===0?"PERFECT!":"K.O.!";
-   $("overlayText").textContent="ROUND CONCLUÍDO • +100 BONUS";
-   $("nextBtn").textContent=level===lessons.length-1?"JOGAR NOVAMENTE":"PRÓXIMO ROUND";
-   $("overlay").classList.add("show");started=false;
-  }
- }else{
-  errors++;combo=0;tone(100,.16,"sawtooth",.07);$("message").textContent="MISS!";$("game").classList.remove("shake");void $("game").offsetWidth;$("game").classList.add("shake");
- }
- render();
-}
-function start(){if(level>=lessons.length)level=0;index=0;started=true;$("overlay").classList.remove("show");$("message").textContent="FIGHT!";render();tone(520,.1)}
-$("startBtn").onclick=()=>start();
-$("nextBtn").onclick=()=>{level++;if(level>=lessons.length){level=0;score=0;combo=0;errors=0;total=0}$("round").textContent="ROUND "+String(level+1).padStart(2,"0");start()};
-$("resetBtn").onclick=()=>{level=0;index=0;score=0;combo=0;errors=0;total=0;started=false;$("round").textContent="ROUND 01";$("overlay").classList.remove("show");$("message").textContent="READY?";render()};
-$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"🔊 SOM: LIGADO":"🔇 SOM: DESLIGADO"};
-window.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(e.key===" ")e.preventDefault();if(e.key.length===1)press(e.key)});
-renderKeyboard();render();
-</script>
-</body>
-</html>
+const rounds=[
+{title:'AQUECIMENTO',hint:'Fileira central · encontre o ritmo',words:['asdf','jklç','fdsa','çlkj','asdfjklç'],enemy:'GLITCH BOT',time:45},
+{title:'MÃOS RÁPIDAS',hint:'Alternando as mãos',words:['fada','jogo','lago','fala','gala','dado'],enemy:'PIXEL PUNK',time:45},
+{title:'COMBINAÇÕES',hint:'Pequenas palavras, golpes certeiros',words:['golpe','força','tecla','ritmo','lutar','combo'],enemy:'CYBER JACK',time:50},
+{title:'PALAVRAS DE PODER',hint:'Aumente a velocidade sem perder precisão',words:['arcade','batalha','energia','velocidade','reflexo','guerreiro'],enemy:'NOVA X',time:55},
+{title:'FRASES DE COMBATE',hint:'Leia, pense e digite com fluidez',words:['o teclado é sua arma','treine e vença a batalha','cada tecla conta um ponto','velocidade com precisão'],enemy:'SHADOW BYTE',time:60},
+{title:'DESAFIO FINAL',hint:'O chefão não vai facilitar',words:['eu domino o teclado','minha precisão é meu poder','sou o mestre das palavras'],enemy:'OVERLORD',time:65}
+];
+const rows=['1234567890','qwertyuiop','asdfghjklç','zxcvbnm'];
+let round=0,wordIndex=0,position=0,score=0,combo=0,maxCombo=0,correct=0,errors=0,total=0,health=100,enemyHealth=100,timeLeft=45,startedAt=0,elapsed=0,timerId=null,active=false,paused=false,sound=true,audio=null,sessionHits=0,wordStarted=0;
+const bestKey='typefighter_best_v2';let best=Number(localStorage.getItem(bestKey)||0);
+function beep(freq=440,duration=.08,type='sine',vol=.035){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch(e){}}
+function flash(text){$('callout').textContent=text;$('callout').animate([{opacity:0,transform:'translate(-50%,-50%) scale(.5)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.1)'},{opacity:0,transform:'translate(-50%,-90%) scale(1.4)'}],{duration:850,easing:'ease-out'})}
+function buildKeyboard(){const host=$('keyboard');host.innerHTML='';rows.forEach(row=>{const line=document.createElement('div');line.className='keyrow';[...row].forEach(k=>{const b=document.createElement('button');b.className='key';b.dataset.key=k;b.textContent=k.toUpperCase();b.type='button';b.addEventListener('click',()=>press(k));line.append(b)});host.append(line)});const line=document.createElement('div');line.className='keyrow';const space=document.createElement('button');space.className='key space';space.dataset.key=' ';space.textContent='SPACE';space.type='button';space.addEventListener('click',()=>press(' '));line.append(space);host.append(line)}
+function currentWord(){return rounds[round].words[wordIndex%rounds[round].words.length]}
+function renderPrompt(){const word=currentWord();$('prompt').innerHTML='';[...word].forEach((ch,i)=>{if(ch===' '){const gap=document.createElement('span');gap.className='space-word';$('prompt').append(gap);return}const s=document.createElement('span');s.className='letter'+(i<position?' done':i===position?' current':'');s.textContent=ch==='ç'?'Ç':ch.toUpperCase();$('prompt').append(s)});$('typebox').value=[...word].slice(0,position).join('');$('typebox').setSelectionRange($('typebox').value.length,$('typebox').value.length);highlightKey()}
+function highlightKey(){document.querySelectorAll('.key').forEach(k=>k.classList.toggle('active',k.dataset.key===currentWord()[position]))}
+function updateStats(){const acc=total?Math.round(correct/total*100):100;const mins=Math.max((Date.now()-startedAt)/60000,.01);$('score').textContent=String(score).padStart(5,'0');$('combo').textContent='×'+combo;$('accuracy').textContent=acc+'%';$('wpm').textContent=Math.round(correct/5/mins);$('bestTop').textContent=String(Math.max(best,score)).padStart(4,'0');$('stageTop').textContent=String(round+1).padStart(2,'0');$('playerHealth').style.width=health+'%';$('enemyHealth').style.width=enemyHealth+'%';$('progress').style.width=(wordIndex/rounds[round].words.length*100)+'%'}
+function loadRound(){const r=rounds[round];wordIndex=0;position=0;timeLeft=r.time;enemyHealth=100;health=Math.max(health,65);$('lesson').textContent='ROUND '+String(round+1).padStart(2,'0')+' · '+r.title;$('enemyLabel').textContent=r.enemy;$('missionTitle').textContent='MISSÃO · '+r.title;$('missionText').textContent=r.hint;$('arenaStatus').textContent='OPONENTE: '+r.enemy;$('enemy').classList.remove('ko');$('enemy').style.filter='';$('player').classList.remove('win');$('timer').textContent=timeLeft.toFixed(1)+'s';renderPrompt();updateStats()}
+function start(){if(round>=rounds.length)round=0;active=true;paused=false;startedAt=Date.now();elapsed=0;loadRound();$('intro').classList.add('hidden');$('result').classList.add('hidden');$('pause').classList.add('hidden');$('typebox').disabled=false;$('submit').disabled=false;$('typebox').focus();clearInterval(timerId);timerId=setInterval(tick,100);beep(660,.12);flash('FIGHT!')}
+function tick(){if(!active||paused)return;timeLeft-=.1;$('timer').textContent=Math.max(0,timeLeft).toFixed(1)+'s';if(timeLeft<=0){timeLeft=0;finish(false,'TEMPO ESGOTADO');}}
+function press(key){if(!active||paused)return;const word=currentWord(),expected=word[position];if(key.toLowerCase()!==expected.toLowerCase()){errors++;total++;combo=0;health=Math.max(0,health-3);$('feedback').textContent='ERROU! Respire e tente novamente.';$('feedback').className='feedback bad';beep(130,.13,'sawtooth');const letter=$('prompt').querySelectorAll('.letter')[position];if(letter){letter.classList.add('wrong');setTimeout(()=>letter.classList.remove('wrong'),250)}$('shell').classList.remove('shake-screen');void $('shell').offsetWidth;$('shell').classList.add('shake-screen');updateStats();if(health<=0)finish(false,'SEU LUTADOR FOI DERROTADO');return}
+correct++;total++;combo++;maxCombo=Math.max(maxCombo,combo);position++;score+=10+Math.min(combo,20)*2;sessionHits++;beep(340+Math.min(combo,20)*23,.055,'triangle',.025);const keyEl=document.querySelector('.key[data-key="'+CSS.escape(key.toLowerCase())+'"]');if(keyEl){keyEl.classList.add('pressed');setTimeout(()=>keyEl.classList.remove('pressed'),100)}
+if(position>=word.length){score+=50+combo*5;enemyHealth=Math.max(0,enemyHealth-(13+Math.min(combo,15)));$('player').classList.remove('punch');void $('player').offsetWidth;$('player').classList.add('punch');$('enemy').classList.remove('hit');void $('enemy').offsetWidth;$('enemy').classList.add('hit');$('impact').classList.remove('show');void $('impact').offsetWidth;$('impact').classList.add('show');$('feedback').textContent='ACERTOU! +'+(50+combo*5)+' PONTOS · COMBO ×'+combo;$('feedback').className='feedback good';beep(190,.13,'square',.04);if(combo>0&&combo%5===0)flash('SUPER COMBO!');if(enemyHealth<=0){finish(true,'K.O.!');return}wordIndex++;position=0;if(wordIndex>=rounds[round].words.length){if(round===rounds.length-1){finish(true,'CAMPEÃO!');return}round++;loadRound();flash('ROUND '+String(round+1).padStart(2,'0'));}else renderPrompt();}
+else{renderPrompt();$('feedback').textContent='BOA! Continue a sequência...';$('feedback').className='feedback good'}
+updateStats();if(combo===10)flash('10 HIT COMBO!')}
+function submitTyped(){const target=currentWord();if(position===target.length)press(' ')}
+$('typebox').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(position===currentWord().length)submitTyped();return}if(e.key==='Backspace'){e.preventDefault();return}if(e.key.length===1){e.preventDefault();press(e.key)}});$('submit').addEventListener('click',()=>{if(position===currentWord().length){wordIndex++;position=0;renderPrompt()}else $('typebox').focus()});
+function finish(won,reason){active=false;clearInterval(timerId);$('typebox').disabled=true;$('submit').disabled=true;if(won){$('enemy').classList.add('ko');$('player').classList.add('win');beep(740,.18);setTimeout(()=>beep(980,.25),130);flash('PERFECT!')}else{beep(100,.45,'sawtooth');flash('TRY AGAIN')}best=Math.max(best,score);localStorage.setItem(bestKey,best);updateStats();const acc=total?Math.round(correct/total*100):100;$('resultEyebrow').textContent=won?'VICTORY · '+(round+1)+' / '+rounds.length:'DEFEAT · KEEP TRAINING';$('resultTitle').textContent=won?reason:'CONTINUE?';$('resultText').textContent=won?'Você venceu '+(round+1)+' arena(s)! Pontuação: '+score+' · Precisão: '+acc+'% · Melhor combo: ×'+maxCombo+'.':'Pontuação: '+score+' · Precisão: '+acc+'% · Melhor combo: ×'+maxCombo+'. Ajuste o ritmo e volte para a arena.';$('nextBtn').textContent=won?(round===rounds.length-1?'JOGAR NOVAMENTE ↻':'PRÓXIMA ARENA ▶'):'TENTAR DE NOVO ↻';$('result').classList.remove('hidden')}
+$('startBtn').addEventListener('click',start);$('nextBtn').addEventListener('click',()=>{if(round>=rounds.length-1||!active&&$('resultTitle').textContent==='CONTINUE?'){round=0;score=0;combo=0;maxCombo=0;correct=0;errors=0;total=0;health=100}start()});
+$('pauseBtn').addEventListener('click',()=>{if(!active)return;paused=true;$('pause').classList.remove('hidden');$('typebox').blur()});$('resumeBtn').addEventListener('click',()=>{paused=false;$('pause').classList.add('hidden');$('typebox').focus()});$('restartBtn').addEventListener('click',()=>{clearInterval(timerId);active=false;round=0;wordIndex=0;position=0;score=0;combo=0;maxCombo=0;correct=0;errors=0;total=0;health=100;$('result').classList.add('hidden');$('pause').classList.add('hidden');$('intro').classList.remove('hidden')});$('soundBtn').addEventListener('click',()=>{sound=!sound;$('soundBtn').textContent=sound?'♫ SOM ON':'♫ SOM OFF';if(sound)beep(550,.1)});$('bestTop').textContent=String(best).padStart(4,'0');buildKeyboard();loadRound();
+})();
+</script></body></html>
