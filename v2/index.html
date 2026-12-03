@@ -26,7 +26,7 @@ const WORDS=['RAPIDEZ','ATAQUE','CAMPEAO','ENERGIA','VITORIA','IMPACTO','COMBO',
 const DEFENDS=['ASD','JKL','FDS','KLA','SAF'];
 let sceneRef;
 class FightScene extends Phaser.Scene{
- constructor(){super('fight');this.started=false;this.paused=false;this.difficulty="warrior";this.soundOn=true;this.playerHp=100;this.enemyHp=100;this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.ppm=0;this.elapsed=0;this.idle=0;this.warning=0;this.attackCooldown=0;this.defend='';this.defendTyped='';this.message='PRESSIONE INICIAR PARA LUTAR';this.flash=0;this.playerAction=0;this.enemyAction=0;this.round=1;this.particles=[];this.keys=[];}
+ constructor(){super('fight');this.started=false;this.paused=false;this.difficulty="warrior";this.soundOn=true;this.playerHp=100;this.enemyHp=100;this.energy=0;this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.completedWords=0;this.totalChars=0;this.enemyMood='OBSERVANDO';this.word='RAPIDEZ';this.ppm=0;this.elapsed=0;this.idle=0;this.warning=0;this.attackCooldown=0;this.defend='';this.defendTyped='';this.message='PRESSIONE INICIAR PARA LUTAR';this.flash=0;this.playerAction=0;this.enemyAction=0;this.round=1;this.particles=[];this.keys=[];}
  create(){
   sceneRef=this;this.bg=this.add.graphics();this.fx=this.add.graphics();this.fighters=this.add.graphics();this.hud=this.add.graphics();this.kb=this.add.graphics();this.drawBackground();this.drawKeyboard();
   this.prompt=this.add.text(W/2,322,'',{fontFamily:'Orbitron',fontSize:'35px',fontStyle:'900',color:'#ffffff',stroke:'#071024',strokeThickness:8}).setOrigin(.5);
@@ -104,9 +104,10 @@ class FightScene extends Phaser.Scene{
   g.fillStyle(0xffffff,1);g.fillCircle(62,48,8);g.fillCircle(897,48,8);
   g.fillStyle(0x111a33,1);g.fillRoundedRect(540,28,200,75,16);g.lineStyle(2,0x6175b7,1);g.strokeRoundedRect(540,28,200,75,16);
   g.fillStyle(0x6ceaff,.5);g.fillRoundedRect(40,110,185,50,8);g.fillRoundedRect(1055,110,185,50,8);
+  g.fillStyle(0x101a35,1);g.fillRoundedRect(475,168,330,16,8);g.fillStyle(0x42e8ff,1);g.fillRoundedRect(475,168,330*this.energy/100,16,8);g.lineStyle(1,0x8af4ff,.8);g.strokeRoundedRect(475,168,330,16,8);
   if(this.warning>0){g.fillStyle(0xff244d,.15+Math.sin(this.elapsed*16)*.1);g.fillRoundedRect(360,175,560,54,13);g.lineStyle(3,0xff3d66,1);g.strokeRoundedRect(360,175,560,54,13);}
-  this.hudText.setText('ROBINHO\nHP  '+Math.ceil(this.playerHp)+'%     COMBO x'+this.combo+'\nPONTOS  '+this.score);
-  this.rightText.setText('SOMBRA NINJA\nHP  '+Math.ceil(this.enemyHp)+'%     FASE '+this.round+'\nPRECISÃO  '+this.accuracy()+'%');
+  this.hudText.setText('ROBINHO\nHP  '+Math.ceil(this.playerHp)+'%     COMBO x'+this.combo+'\nPONTOS  '+this.score+'\nENERGIA  '+Math.floor(this.energy)+'%  [ESPAÇO]');
+  this.rightText.setText('SOMBRA NINJA  //  '+this.enemyMood+'\nHP  '+Math.ceil(this.enemyHp)+'%     FASE '+this.round+'\nPRECISÃO  '+this.accuracy()+'%');
   this.timerText.setText(String(Math.max(0,60-Math.floor(this.elapsed))));
   this.prompt.setText(this.typed+'  '+this.word.slice(this.typed.length));
   this.prompt.setColor(this.warning>0?'#ff6c8a':'#ffffff');
@@ -118,29 +119,32 @@ class FightScene extends Phaser.Scene{
  refreshText(){this.paint();}
  onKey(e){
   if(!this.started||this.paused||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.code==='Space'){e.preventDefault();this.specialAttack();return;}
   if(e.key.length!==1)return;
   const ch=e.key.toUpperCase();if(!/[A-ZÇ]/.test(ch))return;
   this.idle=0;
-  if(this.defend){const expected=this.defend[this.defendTyped.length];if(ch===expected){this.defendTyped+=ch;if(this.defendTyped===this.defend){this.defend='';this.defendTyped='';this.warning=0;this.enemyAction=0;this.message='DEFESA PERFEITA!';this.score+=100;this.combo++;this.burst(640,430,0x55eaff,24);this.sound(620,.1);}}else{this.errors++;this.combo=0;this.defendTyped='';}this.paint();return;}
+  if(this.defend){const expected=this.defend[this.defendTyped.length];if(ch===expected){this.defendTyped+=ch;if(this.defendTyped===this.defend){this.defend='';this.defendTyped='';this.warning=0;this.enemyAction=0;this.message='DEFESA PERFEITA!';this.score+=100;this.combo++;this.energy=Math.min(100,this.energy+20);this.enemyMood='SURPRESO';this.burst(640,430,0x55eaff,24);this.sound(620,.1);}}else{this.errors++;this.combo=0;this.energy=Math.max(0,this.energy-8);this.defendTyped='';}this.paint();return;}
   const expected=this.word[this.typed.length];
-  if(ch===expected){this.typed+=ch;this.hits++;this.playerAction=2;this.time.delayedCall(180,()=>{this.playerAction=0;});this.sound(420+this.typed.length*35,.06);this.burst(390,440,0xffa13a,5);
-   if(this.typed===this.word){this.combo++;this.score+=this.word.length*100*this.combo;this.enemyHp=Math.max(0,this.enemyHp-(8+this.combo*1.7));this.typed='';this.word=WORDS[Phaser.Math.Between(0,WORDS.length-1)];this.playerAction=2;this.burst(900,420,0xff8a35,22);this.message=this.combo>=3?'SUPER COMBO!':'GOLPE CONECTADO!';if(this.enemyHp<=0){this.enemyHp=100;this.round++;this.score+=1000;this.message='K.O. — NOVO DESAFIO!';this.playerHp=Math.min(100,this.playerHp+12);}}
-  }else{this.errors++;this.combo=0;this.typed='';this.message='ERROU! RECUPERE O RITMO';this.sound(110,.12);}
+  if(ch===expected){this.typed+=ch;this.hits++;this.totalChars++;this.energy=Math.min(100,this.energy+2.2);this.playerAction=2;this.time.delayedCall(180,()=>{this.playerAction=0;});this.sound(420+this.typed.length*35,.06);this.burst(390,440,0xffa13a,5);
+   if(this.typed===this.word){this.combo++;this.completedWords++;this.energy=Math.min(100,this.energy+12);this.score+=this.word.length*100*this.combo;this.enemyHp=Math.max(0,this.enemyHp-(8+this.combo*1.7+Math.min(8,this.round)));this.typed='';this.enemyMood=this.combo>=4?'PRESSIONADO':'IRRITADO';this.word=WORDS[Phaser.Math.Between(0,WORDS.length-1)];this.playerAction=2;this.burst(900,420,0xff8a35,22);this.message=this.combo>=3?'SUPER COMBO!':'GOLPE CONECTADO!';if(this.enemyHp<=0){this.round++;this.score+=1000;this.enemyHp=100;this.playerHp=Math.min(100,this.playerHp+15);this.energy=Math.min(100,this.energy+25);this.enemyMood='CHEFE '+this.round;this.message='K.O.! FASE '+this.round+' — O INIMIGO FICOU MAIS FORTE!';this.burst(940,350,0xff4d9d,35);}}
+  }else{this.errors++;this.energy=Math.max(0,this.energy-3);this.combo=0;this.typed='';this.message='ERROU! RECUPERE O RITMO';this.sound(110,.12);}
   this.paint();
  }
  burst(x,y,color,n){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=40+Math.random()*190;this.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.35+Math.random()*.4,color});}}
  sound(freq,dur){if(!this.soundOn)return;try{let c=this.audio||(this.audio=new(window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type='sawtooth';g.gain.setValueAtTime(.045,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);}catch(e){}}
  update(t,dt){
   if(!this.started||this.paused)return;let d=dt/1000;this.elapsed+=d;this.idle+=d;this.attackCooldown=Math.max(0,this.attackCooldown-d);
-  if(this.warning>0){this.warning-=d;if(this.warning<=0&&this.defend){this.playerHp=Math.max(0,this.playerHp-14);this.defend='';this.defendTyped='';this.combo=0;this.enemyAction=2;this.time.delayedCall(380,()=>this.enemyAction=0);this.message='VOCÊ FOI ATINGIDO!';this.flash=.25;this.sound(80,.25);this.burst(340,430,0xff315b,20);this.attackCooldown=this.difficulty==='rookie'?3.2:this.difficulty==='master'?1.7:2.4;}}
-  if(!this.defend&&this.idle>3.8&&this.attackCooldown<=0&&this.playerHp>0){this.warning=this.difficulty==='rookie'?2.8:this.difficulty==='master'?1.75:2.25;this.defend=DEFENDS[Phaser.Math.Between(0,DEFENDS.length-1)];this.defendTyped='';this.enemyAction=2;this.message='SEJA RÁPIDO PARA SE DEFENDER!';this.idle=0;this.sound(170,.25);}
+  if(this.warning>0){this.warning-=d;if(this.warning<=0&&this.defend){const incoming=14+Math.min(10,(this.round-1)*2)+(this.difficulty==='master'?4:0);this.playerHp=Math.max(0,this.playerHp-incoming);this.enemyMood='AGRESSIVO';this.defend='';this.defendTyped='';this.combo=0;this.enemyAction=2;this.time.delayedCall(380,()=>this.enemyAction=0);this.message='VOCÊ FOI ATINGIDO!';this.flash=.25;this.sound(80,.25);this.burst(340,430,0xff315b,20);this.attackCooldown=Math.max(1.25,(this.difficulty==='rookie'?3.2:this.difficulty==='master'?1.7:2.4)-(this.round-1)*.12);}}
+  const idleLimit=this.difficulty==='rookie'?5.2:this.difficulty==='master'?3.0:3.8;
+  if(!this.defend&&this.idle>idleLimit&&this.attackCooldown<=0&&this.playerHp>0){this.warning=this.difficulty==='rookie'?2.8:this.difficulty==='master'?1.75:2.25;this.defend=DEFENDS[Phaser.Math.Between(0,DEFENDS.length-1)];this.defendTyped='';this.enemyAction=2;this.message='SEJA RÁPIDO PARA SE DEFENDER!';this.idle=0;this.sound(170,.25);}
   this.flash=Math.max(0,this.flash-d);this.particles=this.particles.filter(p=>p.life>0);this.particles.forEach(p=>{p.x+=p.vx*d;p.y+=p.vy*d;p.vy+=180*d;p.life-=d;});
   this.paint();this.fx.clear();this.particles.forEach(p=>{this.fx.fillStyle(p.color,p.life*2);this.fx.fillCircle(p.x,p.y,3+4*p.life);});
   if(this.flash>0){this.fx.fillStyle(0xff1e53,this.flash*1.4);this.fx.fillRect(0,0,W,H);}
   if(this.elapsed>=60){this.started=false;this.message='FIM DE TEMPO — CLIQUE REINICIAR';this.paint();}
   if(this.playerHp<=0){this.started=false;this.message='FIM DE JOGO — TENTE NOVAMENTE';this.paint();}
  }
- start(){this.started=true;this.paused=false;this.elapsed=0;this.idle=0;this.playerHp=100;this.enemyHp=100;this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.warning=0;this.defend='';this.round=1;this.message='LUTE!';this.paint();}
+ specialAttack(){if(!this.started||this.paused||this.energy<100||this.defend)return;this.energy=0;this.enemyHp=Math.max(0,this.enemyHp-24-Math.min(12,this.round*2));this.combo++;this.score+=500*this.combo;this.playerAction=2;this.enemyAction=2;this.message='ESPECIAL! IMPACTO DEVASTADOR!';this.enemyMood='ATORDOADO';this.burst(900,420,0x52eaff,42);this.sound(760,.24);this.time.delayedCall(420,()=>{this.playerAction=0;this.enemyAction=0;});if(this.enemyHp<=0){this.round++;this.enemyHp=100;this.playerHp=Math.min(100,this.playerHp+15);this.message='K.O. ESPECIAL! FASE '+this.round;this.energy=25;}this.paint();}
+ start(){this.started=true;this.paused=false;this.elapsed=0;this.idle=0;this.playerHp=100;this.enemyHp=100;this.energy=0;this.completedWords=0;this.totalChars=0;this.enemyMood='OBSERVANDO';this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.warning=0;this.defend='';this.round=1;this.message='LUTE!';this.paint();}
  togglePause(){if(!this.started)return;this.paused=!this.paused;this.message=this.paused?'JOGO PAUSADO':'VOLTOU AO COMBATE!';this.paint();document.getElementById('pause').textContent=this.paused?'▶ CONTINUAR':'Ⅱ PAUSAR';}
  setDifficulty(value){this.difficulty=value;}
  toggleSound(){this.soundOn=!this.soundOn;return this.soundOn;}
