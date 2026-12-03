@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TYPE FIGHTER — Arcade Typing</title>
+<style>
+:root{--gold:#ffd34e;--cyan:#43d9ff;--red:#ff4d63;--bg:#080b16}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#25204b 0,#0c1020 48%,#050710 100%);color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px}
+.game{width:min(1050px,100%);border:2px solid #58628b;border-radius:16px;overflow:hidden;background:#0b1020;box-shadow:0 0 35px #151c45,0 0 90px #38205a55}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:linear-gradient(90deg,#171d3c,#29183e,#171d3c);border-bottom:2px solid #505b8b}
+.logo{font-weight:1000;letter-spacing:3px;font-size:clamp(20px,4vw,32px);color:var(--gold);text-shadow:3px 3px #8d342e,0 0 16px #ffb52e88}
+.sub{font-size:10px;letter-spacing:3px;color:#a9b4da;margin-top:3px}
+.round{font-weight:900;color:#fff;border:1px solid #6573a9;padding:8px 13px;border-radius:6px}
+.arena{height:270px;position:relative;overflow:hidden;background:linear-gradient(#171b3c 0%,#29204a 55%,#10182b 56%,#090d19 100%)}
+.sun{position:absolute;width:155px;height:155px;border-radius:50%;background:linear-gradient(#ffcf62,#ff6b54);top:30px;left:50%;transform:translateX(-50%);opacity:.65;box-shadow:0 0 45px #ff764c}
+.city{position:absolute;bottom:55px;width:100%;height:100px;background:linear-gradient(135deg,transparent 0 5%,#11162b 5% 12%,transparent 12% 17%,#11162b 17% 24%,transparent 24% 30%,#11162b 30% 37%,transparent 37% 44%,#11162b 44% 51%,transparent 51% 57%,#11162b 57% 64%,transparent 64% 70%,#11162b 70% 77%,transparent 77% 83%,#11162b 83% 90%,transparent 90%);opacity:.9}
+.floor{position:absolute;bottom:0;height:60px;width:100%;background:repeating-linear-gradient(90deg,#151d32 0 50px,#202944 50px 52px);border-top:3px solid #68729b}
+.fighter{position:absolute;bottom:48px;width:100px;height:150px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 8px 4px #0009);transition:transform .12s}
+.fighter.left{left:18%;}.fighter.right{right:18%;transform:scaleX(-1)}
+.body{position:relative;width:52px;height:82px;background:linear-gradient(90deg,#e7473f,#8f1f36);border:3px solid #220f25;border-radius:15px 15px 8px 8px}
+.body:before{content:"";position:absolute;width:42px;height:42px;border-radius:50%;background:#f0b78c;border:3px solid #301c2b;top:-42px;left:2px}
+.body:after{content:"";position:absolute;width:22px;height:12px;background:#f0b78c;top:20px;left:-22px;border:3px solid #301c2b;border-radius:8px;box-shadow:72px 0 #f0b78c}
+.legs{position:absolute;bottom:0;width:60px;height:44px;border-left:13px solid #252c4d;border-right:13px solid #252c4d}
+.right .body{background:linear-gradient(90deg,#3286db,#173a88)}
+.hud{position:absolute;top:15px;left:20px;right:20px;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.health{height:15px;background:#351d35;border:2px solid #f3d68b;transform:skewX(-15deg);overflow:hidden}.health.rightbar{transform:skewX(15deg)}
+.fill{height:100%;width:100%;background:linear-gradient(90deg,#65e56d,#d9ed57);transition:width .25s}
+.rightbar .fill{margin-left:auto;background:linear-gradient(90deg,#e8d04d,#ff684f)}
+.vs{font-weight:1000;color:var(--gold);text-shadow:2px 2px #b33;font-size:20px}
+.names{display:flex;justify-content:space-between;font-size:11px;font-weight:bold;letter-spacing:1px;margin-top:5px}
+.prompt{position:relative;z-index:2;text-align:center;padding-top:72px}
+.prompt .label{font-size:11px;color:#c7cce8;letter-spacing:3px;font-weight:bold}
+.sequence{display:flex;justify-content:center;gap:8px;margin:12px auto}
+.keycap{width:42px;height:48px;border:2px solid #9da9d7;border-radius:7px;background:linear-gradient(#313d67,#151d39);display:grid;place-items:center;font-size:25px;font-weight:900;color:white;box-shadow:0 4px #070b17}
+.keycap.done{background:linear-gradient(#ffe36d,#e68d2e);color:#29132b;border-color:#fff0a4;box-shadow:0 0 18px #ffcc45}
+.message{height:24px;font-weight:1000;color:var(--gold);font-size:18px;text-shadow:2px 2px #9b304a;letter-spacing:2px}
+.panel{padding:18px 22px 22px;background:#0d1427}
+.stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px;color:#b9c4e8;font-size:13px}
+.stats strong{color:#fff}
+.keyboard{max-width:690px;margin:0 auto;display:grid;gap:6px}
+.rowkeys{display:flex;justify-content:center;gap:5px}
+.key{height:42px;min-width:38px;flex:1;max-width:54px;border:1px solid #59658f;border-radius:6px;background:linear-gradient(#303b60,#171f3a);color:#e9edff;font-weight:bold;box-shadow:0 3px #050812;display:grid;place-items:center}
+.key.active{background:linear-gradient(#ffe26a,#e98b2c);color:#26152b;border-color:#fff1a5;box-shadow:0 0 15px #ffca43;transform:translateY(-2px)}
+.key.space{max-width:300px;flex:4;font-size:11px;color:#aeb9dd}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{cursor:pointer;border:0;border-radius:7px;padding:11px 18px;font-weight:900;letter-spacing:1px}
+.primary{background:linear-gradient(#ffdf68,#f49b36);color:#28152a;box-shadow:0 4px #8e452d}
+.secondary{background:#222d50;color:#dce5ff;border:1px solid #59658f}
+.hint{text-align:center;color:#8490b9;font-size:11px;margin-top:13px}
+.overlay{position:absolute;inset:0;display:none;place-items:center;background:#050817bb;z-index:5;text-align:center}
+.overlay.show{display:grid}
+.overlay h2{font-size:clamp(35px,8vw,70px);margin:0;color:var(--gold);text-shadow:4px 4px #a52f48,0 0 25px #ffcf4e}
+.overlay p{font-weight:bold;letter-spacing:2px}
+.shake{animation:shake .25s linear}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-7px,2px)}40%{transform:translate(7px,-2px)}60%{transform:translate(-5px,1px)}80%{transform:translate(5px,-1px)}}
+.flash:after{content:"";position:absolute;inset:0;background:#fff;animation:flash .18s forwards;pointer-events:none}
+@keyframes flash{from{opacity:.75}to{opacity:0}}
+/* Isometric keyboard upgrade */
+.keyboard-stage{position:relative;max-width:850px;margin:25px auto 10px;padding:8px 12px 30px;perspective:1000px}
+.keyboard-caption{display:flex;justify-content:space-between;max-width:700px;margin:0 auto 16px;color:#91a5df;font-size:10px;font-weight:900;letter-spacing:3px}
+.keyboard{position:relative;z-index:2;max-width:720px;gap:9px;transform:rotateX(13deg) rotateZ(-2deg);transform-style:preserve-3d;padding:0 10px}
+.rowkeys{gap:8px}
+.key{height:58px;max-width:62px;min-width:40px;border:1px solid #8292c4;border-radius:9px;background:linear-gradient(145deg,#53648e 0%,#303d67 38%,#151d39 100%);color:#f3f5ff;font-size:17px;box-shadow:0 7px 0 #080d1d,0 10px 13px #0009,inset 0 2px 2px #ffffff35;position:relative;transform:translateZ(5px);transition:transform .08s,background .08s,box-shadow .08s}
+.key:after{content:"";position:absolute;inset:4px;border:1px solid #ffffff12;border-radius:5px;pointer-events:none}
+.key.active{background:linear-gradient(145deg,#fff29a,#ffc33d 50%,#df7629);color:#27172a;border-color:#fff3b0;box-shadow:0 3px 0 #8c3e27,0 0 22px #ffca43, inset 0 2px 3px #fff9;transform:translateY(4px) translateZ(2px)}
+.key.space{height:54px;max-width:380px;box-shadow:0 7px 0 #080d1d,0 10px 13px #0009,inset 0 2px 2px #ffffff35}
+.keyboard-base{position:absolute;z-index:1;left:5%;right:5%;height:42px;bottom:9px;background:linear-gradient(90deg,#10182e,#303d65,#10182e);border:1px solid #6576a8;border-radius:12px;transform:rotateX(13deg) rotateZ(-2deg) translateY(10px);box-shadow:0 14px 22px #0009,0 0 24px #4057a355}
+.panel{padding-top:10px}
+.stats{max-width:760px;margin:0 auto 18px;padding:10px 14px;border:1px solid #29385f;border-radius:9px;background:linear-gradient(90deg,#121d38,#1b2041,#121d38);box-shadow:inset 0 0 20px #354b8b22}
+@media(max-width:600px){body{padding:5px}.arena{height:250px}.fighter.left{left:5%}.fighter.right{right:5%}.fighter{transform:scale(.8)}.fighter.right{transform:scaleX(-1) scale(.8)}.key{min-width:24px;height:37px;font-size:12px}.rowkeys{gap:3px}.keycap{width:34px;height:40px;font-size:21px}.panel{padding:14px 9px}.hud{left:10px;right:10px}}
+</style>
+</head>
+<body>
+<div class="game" id="game">
+<header><div><div class="logo">TYPE FIGHTER</div><div class="sub">THE KEYBOARD WARRIORS</div></div><div class="round" id="round">ROUND 01</div></header>
+<section class="arena" id="arena">
+<div class="sun"></div><div class="city"></div><div class="floor"></div>
+<div class="hud"><div><div class="health"><div class="fill" id="playerHealth"></div></div><div class="names"><span>PLAYER 1</span><span id="playerScore">0 PTS</span></div></div><div class="vs">VS</div><div><div class="health rightbar"><div class="fill" id="enemyHealth"></div></div><div class="names"><span id="enemyScore">CPU</span><span>RIVAL</span></div></div></div>
+<div class="prompt"><div class="label" id="lessonLabel">TREINO DE COMBATE • SEQUÊNCIA 1</div><div class="sequence" id="sequence"></div><div class="message" id="message">READY?</div></div>
+<div class="fighter left" id="player"><div class="body"><div class="legs"></div></div></div>
+<div class="fighter right" id="enemy"><div class="body"><div class="legs"></div></div></div>
+<div class="overlay" id="overlay"><div><h2 id="overlayTitle">PERFECT!</h2><p id="overlayText">SEQUÊNCIA CONCLUÍDA</p><button class="primary" id="nextBtn">PRÓXIMO ROUND</button></div></div>
+</section>
+<section class="panel">
+<div class="stats"><span>PRECISÃO: <strong id="accuracy">100%</strong></span><span>COMBO: <strong id="combo">0</strong></span><span>PONTOS: <strong id="score">0</strong></span><span>ERROS: <strong id="errors">0</strong></span></div>
+<div class="keyboard-stage">
+  <div class="keyboard-caption"><span>TACTICAL KEYBOARD</span><span>FOLLOW THE GLOW</span></div>
+  <div class="keyboard" id="keyboard"></div>
+  <div class="keyboard-base"></div>
+</div>
+<div class="controls"><button class="primary" id="startBtn">COMEÇAR LUTA</button><button class="secondary" id="soundBtn">🔊 SOM: LIGADO</button><button class="secondary" id="resetBtn">REINICIAR</button></div>
+<div class="hint">Digite no teclado físico. Você também pode clicar nas teclas virtuais. Comece devagar: precisão primeiro, velocidade depois!</div>
+</section>
+</div>
+<script>
+const lessons=[
+ {label:"POSIÇÃO BASE • FILEIRA CENTRAL",seq:"ASDFG"},
+ {label:"MÃO DIREITA • FILEIRA CENTRAL",seq:"JKLÇ"},
+ {label:"COMBINAÇÃO • PRIMEIRO COMBO",seq:"ASDFJKL"},
+ {label:"PALAVRA DE COMBATE",seq:"FADA"},
+ {label:"PALAVRA DE COMBATE",seq:"GOLPE"},
+ {label:"DESAFIO FINAL",seq:"CAMPEAO"}
+];
+const rows=["QWERTYUIOP","ASDFGHJKLÇ","ZXCVBNM"];
+let level=0,index=0,score=0,combo=0,errors=0,total=0,started=false,sound=true,health=100;
+const $=id=>document.getElementById(id);
+function renderKeyboard(){
+ $("keyboard").innerHTML="";
+ rows.forEach(r=>{let line=document.createElement("div");line.className="rowkeys";[...r].forEach(k=>{let b=document.createElement("div");b.className="key";b.textContent=k;b.dataset.key=k;b.onclick=()=>press(k);line.appendChild(b)});$("keyboard").appendChild(line)});
+ let line=document.createElement("div");line.className="rowkeys";let sp=document.createElement("div");sp.className="key space";sp.textContent="ESPAÇO";sp.dataset.key=" ";line.appendChild(sp);$("keyboard").appendChild(line);
+}
+function render(){
+ const seq=lessons[level].seq;
+ $("lessonLabel").textContent=lessons[level].label+" • ROUND "+String(level+1).padStart(2,"0");
+ $("sequence").innerHTML=[...seq].map((c,i)=>`<div class="keycap ${i<index?"done":""}">${c}</div>`).join("");
+ document.querySelectorAll(".key").forEach(k=>k.classList.toggle("active",k.dataset.key===seq[index]));
+ $("combo").textContent=combo;$("score").textContent=score;$("errors").textContent=errors;
+ $("accuracy").textContent=(total?Math.round((total-errors)/total*100):100)+"%";
+ $("playerScore").textContent=score+" PTS";$("playerHealth").style.width=Math.max(0,100-errors*4)+"%";
+ $("enemyHealth").style.width=(100-(level/lessons.length)*100)+"%";
+}
+let audioCtx;
+function tone(freq=440,duration=.08,type="square",volume=.05){
+ if(!sound)return;
+ try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=volume;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.stop(audioCtx.currentTime+duration)}catch(e){}
+}
+function impact(){tone(110,.18,"sawtooth",.12);$("game").classList.remove("shake","flash");void $("game").offsetWidth;$("game").classList.add("shake","flash");$("player").style.transform="translateX(12px) scale(1.08)";setTimeout(()=>$("player").style.transform="",140)}
+function press(key){
+ if(!started)return;
+ key=key.toUpperCase();let expected=lessons[level].seq[index];total++;
+ if(key===expected){
+  index++;combo++;score+=10+Math.min(combo,10)*2;tone(440+index*70,.06,"square",.04);
+  $("message").textContent=combo>=5?"SUPER COMBO!":combo>=3?"COMBO!":"HIT!";
+  $("enemy").style.filter="brightness(2) drop-shadow(0 0 14px #ffb43b)";setTimeout(()=>$("enemy").style.filter="",100);
+  if(index>=lessons[level].seq.length){
+   score+=100;impact();tone(740,.12,"square",.08);setTimeout(()=>tone(980,.2,"square",.08),100);
+   $("overlayTitle").textContent=errors===0?"PERFECT!":"K.O.!";
+   $("overlayText").textContent="ROUND CONCLUÍDO • +100 BONUS";
+   $("nextBtn").textContent=level===lessons.length-1?"JOGAR NOVAMENTE":"PRÓXIMO ROUND";
+   $("overlay").classList.add("show");started=false;
+  }
+ }else{
+  errors++;combo=0;tone(100,.16,"sawtooth",.07);$("message").textContent="MISS!";$("game").classList.remove("shake");void $("game").offsetWidth;$("game").classList.add("shake");
+ }
+ render();
+}
+function start(){if(level>=lessons.length)level=0;index=0;started=true;$("overlay").classList.remove("show");$("message").textContent="FIGHT!";render();tone(520,.1)}
+$("startBtn").onclick=()=>start();
+$("nextBtn").onclick=()=>{level++;if(level>=lessons.length){level=0;score=0;combo=0;errors=0;total=0}$("round").textContent="ROUND "+String(level+1).padStart(2,"0");start()};
+$("resetBtn").onclick=()=>{level=0;index=0;score=0;combo=0;errors=0;total=0;started=false;$("round").textContent="ROUND 01";$("overlay").classList.remove("show");$("message").textContent="READY?";render()};
+$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"🔊 SOM: LIGADO":"🔇 SOM: DESLIGADO"};
+window.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(e.key===" ")e.preventDefault();if(e.key.length===1)press(e.key)});
+renderKeyboard();render();
+</script>
+</body>
+</html>
