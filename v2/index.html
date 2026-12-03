@@ -36,6 +36,8 @@ class FightScene extends Phaser.Scene{
   this.rightText=this.add.text(W-40,24,'',{fontFamily:'Orbitron',fontSize:'14px',color:'#eaf6ff',align:'right',lineSpacing:8}).setOrigin(1,0);
   this.timerText=this.add.text(W/2,115,'60',{fontFamily:'Orbitron',fontSize:'38px',fontStyle:'900',color:'#fff4ca'}).setOrigin(.5);
   this.alert=this.add.text(W/2,470,'',{fontFamily:'Orbitron',fontSize:'25px',fontStyle:'900',color:'#ff537a',stroke:'#24061a',strokeThickness:6}).setOrigin(.5).setAlpha(0);
+  this.resultShade=this.add.rectangle(W/2,H/2,760,330,0x050916,.94).setStrokeStyle(3,0x55eaff).setDepth(20).setVisible(false);
+  this.resultText=this.add.text(W/2,H/2,'',{fontFamily:'Orbitron',fontSize:'25px',fontStyle:'900',color:'#ffffff',align:'center',lineSpacing:16}).setOrigin(.5).setDepth(21).setVisible(false);
   this.add.text(W/2,752,'TYPE FIGHTER  //  KEYBOARD WARRIORS',{fontFamily:'Orbitron',fontSize:'10px',color:'#6378a8',letterSpacing:3}).setOrigin(.5);
   this.input.keyboard.on('keydown',e=>{if(e.key==='Escape'){this.togglePause();return;}this.onKey(e);});this.events.on('wake',()=>{});
   this.paint();this.refreshText();
@@ -140,11 +142,12 @@ class FightScene extends Phaser.Scene{
   this.flash=Math.max(0,this.flash-d);this.particles=this.particles.filter(p=>p.life>0);this.particles.forEach(p=>{p.x+=p.vx*d;p.y+=p.vy*d;p.vy+=180*d;p.life-=d;});
   this.paint();this.fx.clear();this.particles.forEach(p=>{this.fx.fillStyle(p.color,p.life*2);this.fx.fillCircle(p.x,p.y,3+4*p.life);});
   if(this.flash>0){this.fx.fillStyle(0xff1e53,this.flash*1.4);this.fx.fillRect(0,0,W,H);}
-  if(this.elapsed>=60){this.started=false;this.message='FIM DE TEMPO — CLIQUE REINICIAR';this.paint();}
-  if(this.playerHp<=0){this.started=false;this.message='FIM DE JOGO — TENTE NOVAMENTE';this.paint();}
+  if(this.elapsed>=60)this.finishMatch('TEMPO ESGOTADO');
+  if(this.playerHp<=0)this.finishMatch('DERROTA');
  }
  specialAttack(){if(!this.started||this.paused||this.energy<100||this.defend)return;this.energy=0;this.enemyHp=Math.max(0,this.enemyHp-24-Math.min(12,this.round*2));this.combo++;this.score+=500*this.combo;this.playerAction=2;this.enemyAction=2;this.message='ESPECIAL! IMPACTO DEVASTADOR!';this.enemyMood='ATORDOADO';this.burst(900,420,0x52eaff,42);this.sound(760,.24);this.time.delayedCall(420,()=>{this.playerAction=0;this.enemyAction=0;});if(this.enemyHp<=0){this.round++;this.enemyHp=100;this.playerHp=Math.min(100,this.playerHp+15);this.message='K.O. ESPECIAL! FASE '+this.round;this.energy=25;}this.paint();}
- start(){this.started=true;this.paused=false;this.elapsed=0;this.idle=0;this.playerHp=100;this.enemyHp=100;this.energy=0;this.completedWords=0;this.totalChars=0;this.enemyMood='OBSERVANDO';this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.warning=0;this.defend='';this.round=1;this.message='LUTE!';this.paint();}
+ finishMatch(reason){if(!this.started)return;this.started=false;this.paused=false;this.message=reason;const ppm=Math.round(this.totalChars/Math.max(1,this.elapsed/60));const result=reason==='DERROTA'?'A SOMBRA VENCEU':'FIM DE RODADA';this.resultText.setText(result+'\n\nPONTUAÇÃO  '+this.score+'\nVELOCIDADE  '+ppm+' PPM\nPRECISÃO  '+this.accuracy()+'%\nCOMBO ATUAL  x'+this.combo+'\n\nCLIQUE EM REINICIAR PARA JOGAR NOVAMENTE');this.resultShade.setVisible(true);this.resultText.setVisible(true);this.paint();}
+ start(){this.resultShade.setVisible(false);this.resultText.setVisible(false);this.started=true;this.paused=false;this.elapsed=0;this.idle=0;this.playerHp=100;this.enemyHp=100;this.energy=0;this.completedWords=0;this.totalChars=0;this.enemyMood='OBSERVANDO';this.combo=0;this.score=0;this.hits=0;this.errors=0;this.typed='';this.word='RAPIDEZ';this.warning=0;this.defend='';this.round=1;this.message='LUTE!';this.paint();}
  togglePause(){if(!this.started)return;this.paused=!this.paused;this.message=this.paused?'JOGO PAUSADO':'VOLTOU AO COMBATE!';this.paint();document.getElementById('pause').textContent=this.paused?'▶ CONTINUAR':'Ⅱ PAUSAR';}
  setDifficulty(value){this.difficulty=value;}
  toggleSound(){this.soundOn=!this.soundOn;return this.soundOn;}
