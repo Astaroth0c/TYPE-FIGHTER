@@ -30,6 +30,13 @@ Link direto para download: [demo.html (raw)](https://raw.githubusercontent.com/A
 | Pausar | ESC | — |
 | Iniciar / Revanche | ENTER | Start / Options |
 
+## 🎭 Seleção de lutadores
+
+Tela de seleção com grade para **20 personagens** (5×4). Robinho e Sombra Ninja estão
+jogáveis — o lutador que você não escolher vira a IA. Os demais slots ficam reservados
+("EM BREVE") aguardando os sprites do template. Especificação completa para criar novos
+personagens, barras, efeitos e áudio: **[docs/ESPECIFICACAO-ARTE.md](docs/ESPECIFICACAO-ARTE.md)**.
+
 ## 🥋 Regras
 
 - Melhor de **3 rounds** de **60 segundos**; quem zerar o HP do oponente leva o round (ou quem tiver mais HP no tempo)
