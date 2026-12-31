@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3197e5"/><stop offset=".68" stop-color="#c4e7f3"/><stop offset="1" stop-color="#f5d6a0"/></linearGradient><linearGradient id="church" x2="0" y2="1"><stop stop-color="#fff1d5"/><stop offset="1" stop-color="#d9b58a"/></linearGradient><linearGradient id="ground" x2="0" y2="1"><stop stop-color="#c7a77c"/><stop offset="1" stop-color="#7b6656"/></linearGradient><pattern id="brick" width="70" height="34" patternUnits="userSpaceOnUse"><path d="M0 0H70M0 17H70M35 0V17M0 17V34" stroke="#f4dfbd" stroke-opacity=".3" stroke-width="2" fill="none"/></pattern></defs>
+<rect width="1600" height="700" fill="url(#sky)"/>
+<g fill="#fff" opacity=".48"><path d="M80 110q42-45 85 0q48-40 90 8H70z"/><path d="M1290 95q44-50 95 0q40-35 82 10h-185z"/></g>
+<!-- trees behind church -->
+<g fill="#3b7c4c" stroke="#2b603d" stroke-width="5"><circle cx="210" cy="290" r="95"/><circle cx="310" cy="245" r="100"/><circle cx="420" cy="300" r="88"/><circle cx="1300" cy="270" r="100"/><circle cx="1410" cy="235" r="105"/><circle cx="1520" cy="300" r="90"/></g>
+<g fill="#75a85a"><circle cx="270" cy="210" r="32"/><circle cx="380" cy="275" r="28"/><circle cx="1360" cy="215" r="30"/></g>
+<!-- church nave and facade -->
+<path d="M650 430V285L1000 175 1350 285V435Z" fill="#d0a77d" stroke="#9b7557" stroke-width="8"/>
+<path d="M700 285L1000 175 1300 285" fill="#a85f3c" stroke="#805039" stroke-width="8"/>
+<path d="M785 435V255L1000 190 1215 255V435Z" fill="url(#church)" stroke="#a67c59" stroke-width="8"/>
+<path d="M865 255L1000 210 1135 255" fill="#b65f3d" stroke="#8a5139" stroke-width="7"/>
+<!-- bell tower -->
+<path d="M920 235V95H1080V235Z" fill="#f2dfc1" stroke="#a67d5b" stroke-width="8"/>
+<path d="M900 100L1000 18 1100 100Z" fill="#b65e3d" stroke="#8a5139" stroke-width="8"/>
+<path d="M1000 18V0" stroke="#f8e6c6" stroke-width="8"/><path d="M975 20H1025" stroke="#f8e6c6" stroke-width="7"/>
+<path d="M960 130Q1000 95 1040 130V210H960Z" fill="#38546a" stroke="#a77e5d" stroke-width="7"/>
+<path d="M1000 130V210" stroke="#e9d8b9" stroke-width="6"/>
+<!-- rose window and entrance -->
+<circle cx="1000" cy="280" r="34" fill="#456477" stroke="#b88d68" stroke-width="9"/><path d="M1000 250V310M970 280H1030M980 260L1020 300M1020 260L980 300" stroke="#d7c8a9" stroke-width="5"/>
+<path d="M930 435V350Q1000 280 1070 350V435Z" fill="#4c5962" stroke="#ad805d" stroke-width="10"/><path d="M1000 330V435" stroke="#d6b58b" stroke-width="6"/>
+<g fill="#476477" stroke="#b88d68" stroke-width="7"><path d="M820 330V275Q860 235 900 275V330Z"/><path d="M1100 330V275Q1140 235 1180 275V330Z"/></g>
+<!-- stairs and plaza -->
+<path d="M610 435H1390L1340 470H660Z" fill="#e7d2ae" stroke="#a98b68" stroke-width="6"/><path d="M640 470H1360L1320 500H680Z" fill="#c8ad88" stroke="#967a5c" stroke-width="6"/>
+<!-- side benches -->
+<g fill="#a45e37" stroke="#68462f" stroke-width="6"><path d="M180 455H420V480H180Z"/><path d="M200 480V525M400 480V525" fill="none"/><path d="M1190 455H1430V480H1190Z"/><path d="M1210 480V525M1410 480V525" fill="none"/></g>
+<!-- flowerbeds -->
+<g><path d="M0 435H520L485 505H0Z" fill="#b58b60" stroke="#7b5b40" stroke-width="6"/><path d="M30 430Q90 360 150 430Q210 360 270 430Q330 360 390 430Q450 360 500 430" fill="#4c8a4d"/><g fill="#f2c85c"><circle cx="80" cy="415" r="9"/><circle cx="180" cy="400" r="8"/><circle cx="300" cy="414" r="9"/><circle cx="420" cy="400" r="8"/></g></g>
+<!-- paving -->
+<path d="M0 510H1600V700H0Z" fill="url(#ground)"/><path d="M0 510H1600V700H0Z" fill="url(#brick)"/><path d="M0 510H1600" stroke="#f4e0bf" stroke-width="12"/>
+<!-- lamps -->
+<g stroke="#4d5860" stroke-width="9" fill="none"><path d="M550 510V290M1470 510V300"/></g><g fill="#fff0c4" stroke="#65717a" stroke-width="5"><circle cx="550" cy="285" r="17"/><circle cx="1470" cy="295" r="17"/></g>
+<rect y="690" width="1600" height="10" fill="#665343"/>
+</svg>
