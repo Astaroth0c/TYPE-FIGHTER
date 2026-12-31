@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4ba6e4"/><stop offset=".72" stop-color="#e4d6b1"/><stop offset="1" stop-color="#e6b77f"/></linearGradient><linearGradient id="track" x2="0" y2="1"><stop stop-color="#4d5960"/><stop offset="1" stop-color="#1c2830"/></linearGradient><pattern id="ties" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20H80" stroke="#a98a63" stroke-width="12"/></pattern></defs>
+<rect width="1600" height="700" fill="url(#sky)"/>
+<g fill="#fff" opacity=".4"><path d="M150 105q45-48 90 0q45-38 85 8H135z"/><path d="M1150 90q50-42 95 0q45-36 85 10h-190z"/></g>
+<!-- low town silhouette -->
+<path d="M0 350V270L100 230 200 270V350H300V250L420 205 540 250V355H650V280L750 240 850 280V360H960V250L1080 205 1200 250V360H1320V280L1440 235 1600 285V400H0Z" fill="#c9a47b"/>
+<g fill="#a95337"><path d="M0 270L100 230 200 270Z"/><path d="M300 250L420 205 540 250Z"/><path d="M650 280L750 240 850 280Z"/><path d="M960 250L1080 205 1200 250Z"/><path d="M1320 280L1440 235 1600 285Z"/></g>
+<!-- commercial facade -->
+<g stroke="#75503c" stroke-width="6"><rect x="40" y="300" width="300" height="150" fill="#e9d4ae"/><rect x="365" y="280" width="300" height="170" fill="#f0d8b0"/><rect x="690" y="310" width="280" height="140" fill="#e7c79c"/><rect x="1000" y="285" width="260" height="165" fill="#f1dfc2"/><rect x="1290" y="315" width="270" height="135" fill="#e6c79d"/></g>
+<g fill="#456a78" stroke="#fff0d1" stroke-width="6"><rect x="75" y="340" width="95" height="110"/><rect x="205" y="340" width="95" height="110"/><rect x="405" y="325" width="95" height="125"/><rect x="535" y="325" width="95" height="125"/><rect x="735" y="350" width="90" height="100"/><rect x="865" y="350" width="75" height="100"/><rect x="1040" y="335" width="85" height="115"/><rect x="1155" y="335" width="75" height="115"/><rect x="1330" y="350" width="90" height="100"/><rect x="1450" y="350" width="75" height="100"/></g>
+<g fill="#f28b37" stroke="#754b32" stroke-width="5"><path d="M40 295H340V325H40Z"/><path d="M365 275H665V310H365Z"/><path d="M1000 280H1260V315H1000Z"/></g>
+<g fill="#fff4d8" font-family="Arial" font-weight="900" font-size="24"><text x="80" y="319">COMÉRCIO LOCAL</text><text x="1040" y="305">POSTO</text></g>
+<!-- telegraph poles -->
+<g stroke="#584a3e" stroke-width="9" fill="none"><path d="M250 80V420M250 110H430M1180 70V420M1180 105H1400"/></g><g stroke="#584a3e" stroke-width="5"><path d="M200 110H300M1130 105H1230"/></g>
+<path d="M250 110Q650 190 1180 105" stroke="#383e46" stroke-width="4" fill="none"/>
+<!-- rails in perspective -->
+<path d="M530 470L390 700M1080 470L1250 700" stroke="#aeb7b7" stroke-width="20" fill="none"/><path d="M530 470L390 700M1080 470L1250 700" stroke="#404b52" stroke-width="8" fill="none"/>
+<path d="M500 490L1110 490 1270 700H360Z" fill="url(#track)"/><path d="M500 490L1110 490 1270 700H360Z" fill="url(#ties)" opacity=".8"/>
+<path d="M530 470L390 700M1080 470L1250 700" stroke="#c9d0cc" stroke-width="8" fill="none"/>
+<!-- platform edge -->
+<path d="M0 455H1600V500H0Z" fill="#c2a17b" stroke="#7f644e" stroke-width="6"/><path d="M0 455H1600" stroke="#f6dfb4" stroke-width="10"/>
+<!-- foreground asphalt -->
+<path d="M0 500H1600V700H0Z" fill="#48545a"/><path d="M0 530H1600V700H0Z" fill="#354149" opacity=".8"/><path d="M0 620H1600" stroke="#e8d9a5" stroke-width="8" stroke-dasharray="100 60" opacity=".65"/>
+<rect y="690" width="1600" height="10" fill="#202c33"/>
+</svg>
