@@ -138,7 +138,8 @@ const P={img:'robinho',cw:300,ch:224,foot:2,scale:1.41,
         win:{f:[[4,0],[4,1],[4,2],[4,3],[4,4]],dt:.2,loop:1},ko:{f:[[5,0],[5,1],[5,2]],dt:.15},
         walk:{f:[[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[6,7]],dt:.13,loop:1},
         jump:{f:[[7,0]],dt:.5,loop:1},block:{f:[[8,0]],dt:.4,loop:1},down:{f:[[8,1]],dt:.4,loop:1},
-        hit:{f:[[9,0],[9,1],[9,2],[9,3]],dt:.075}}};
+        hit:{f:[[9,0],[9,1],[9,2],[9,3]],dt:.075},
+        intro:{f:[[10,0],[10,1],[10,2],[10,3]],dt:.4,loop:1}}};
 const S={img:'shadow',cw:180,ch:150,cols:6,rows:2,foot:6,scale:1.95,
   anim:{idle:{f:[[0,0],[1,5]],dt:.42,loop:1},punch:{f:[[0,0],[0,4],[0,0]],dt:.15},
         kick:{f:[[0,0],[0,5],[0,0]],dt:.17},special:{f:[[1,0],[1,1],[0,0]],dt:.18},
@@ -211,6 +212,7 @@ function makeFighter(cfg){const c=cfg.char;return{x:cfg.x,y:GROUND,vx:0,vy:0,fac
   aiT:0,aiMode:'approach',aiHold:null,aiHoldT:0,aiCd:0,aiAct:null,rounds:0,sheet:c.sheet}}
 let player=null,enemy=null,projs=[],fx=[],callout=null;
 let round=0,phase='menu',phaseT=0,timeLeft=60,elapsed=0,score=0,gHits=0,gCombo=0;
+let hitstop=0,shake=0,shakeMag=0,comboMsg={n:0,t:0};
 
 const ATTACK={punch:{reach:126,dmg:7,from:.10,to:.26,dur:.36,stun:.30,kb:140,gain:13},
               kick:{reach:164,dmg:11,from:.16,to:.34,dur:.50,stun:.36,kb:210,gain:17},
@@ -232,9 +234,12 @@ function resetRound(){
   enemy=makeFighter({x:ex,facing:round%2?1:-1,spd:270+round*22,isAI:true,char:eChar});
   if(round>0){player.energy=keepP;enemy.energy=keepE}
   player.rounds=rp;enemy.rounds=re;
-  projs=[];fx=[];timeLeft=60;elapsed=0;
+  projs=[];fx=[];timeLeft=60;elapsed=0;hitstop=0;shake=0;comboMsg={n:0,t:0};
   setAnim(player,'idle');player.state='idle';
-  setAnim(enemy,'idle');enemy.state='idle'}
+  setAnim(enemy,'idle');enemy.state='idle';
+  if(round===0){
+    if(player.sheet.anim.intro)setAnim(player,'intro');
+    if(enemy.sheet.anim.intro)setAnim(enemy,'intro')}}
 
 /* ---------- game flow ---------- */
 function startMatch(idx){
@@ -294,7 +299,8 @@ function isBlocking(def,att){if(!def.onGround||def.state==='ko'||def.state==='hi
 function attackBox(f,atk){const r=atk.reach*f.reach;
   return{x:f.facing>0?f.x+18:f.x-18-r,y:f.y-150,w:r,h:110}}
 function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
-function gainEnergy(f,v){f.energy=Math.min(100,f.energy+v)}
+function gainEnergy(f,v){const was=f.energy;f.energy=Math.min(100,f.energy+v);
+  if(was<100&&f.energy>=100)beep(f.isAI?520:880,.14,'triangle',.04)}
 function tryHit(att,def,atk,name){
   if(!overlap(attackBox(att,atk),hurtbox(def)))return false;
   let dmg=atk.dmg*(att.isAI?1+round*.08:1);
@@ -311,11 +317,15 @@ function tryHit(att,def,atk,name){
     if(!att.isAI)gCombo=Math.max(gCombo,att.combo);
     setAnim(def,'hit');def.state='hit';def.st=atk.stun;def.vx=att.facing*atk.kb;
     def.hp=Math.max(0,def.hp-dmg);def.hpShowDelay=.25;
-    if(!att.isAI){gHits++;score+=dmg*10}
+    if(!att.isAI){gHits++;score+=dmg*10;
+      if(att.combo>=2)comboMsg={n:att.combo,t:.9}}
     att.hits++;gainEnergy(att,atk.gain);gainEnergy(def,Math.round(atk.gain*.55));
     spawnFx(def.x+att.facing*30,def.y-120,name==='special');
+    hitstop=Math.max(hitstop,name==='special'?.11:.055);
+    if(name!=='punch'){shake=Math.max(shake,.18);shakeMag=Math.max(shakeMag,5)}
     beep(name==='kick'?150:190,.12,'square',.05)}
-  if(def.hp<=0){setAnim(def,'ko');def.state='ko';endRound(att.isAI?'enemy':'player')}
+  if(def.hp<=0){setAnim(def,'ko');def.state='ko';hitstop=Math.max(hitstop,.14);
+    shake=.4;shakeMag=9;endRound(att.isAI?'enemy':'player')}
   return true}
 function spawnFx(x,y,big){fx.push({x,y,t:0,big:!!big})}
 function spawnProj(f){const c=f.char;
@@ -410,11 +420,13 @@ function updateProjs(dt,lite){
           if(isBlocking(tgt,p.owner)){dmg=Math.max(1,Math.round(dmg*.2));beep(320,.06,'square',.03)}
           else{setAnim(tgt,'hit');tgt.state='hit';tgt.st=.5;tgt.vx=Math.sign(p.vx)*320;tgt.combo=0;p.owner.combo=0;
             if(!p.owner.isAI){gHits++;score+=dmg*10}
+            hitstop=Math.max(hitstop,.11);shake=Math.max(shake,.18);shakeMag=Math.max(shakeMag,5);
             beep(120,.25,'sawtooth',.06)}
           tgt.hp=Math.max(0,tgt.hp-dmg);tgt.hpShowDelay=.25;
           gainEnergy(p.owner,10);gainEnergy(tgt,6);
           p.owner.hits++;spawnFx(p.x,p.y,true);
-          if(tgt.hp<=0){setAnim(tgt,'ko');tgt.state='ko';endRound(p.owner===player?'player':'enemy')}
+          if(tgt.hp<=0){setAnim(tgt,'ko');tgt.state='ko';hitstop=Math.max(hitstop,.14);
+            shake=.4;shakeMag=9;endRound(p.owner===player?'player':'enemy')}
           p.dead=true}}}
     if(p.x<-80||p.x>W+80)p.dead=true}
   projs=projs.filter(p=>!p.dead);
@@ -600,6 +612,9 @@ function update(dt){
       if(player.rounds>=2||enemy.rounds>=2)finishMatch();
       else{round++;nextRound()}}
     return}
+  if(comboMsg.t>0)comboMsg.t-=dt;
+  if(shake>0)shake=Math.max(0,shake-dt);
+  if(hitstop>0){hitstop-=dt;return}
   elapsed+=dt;timeLeft-=dt;
   updateFighter(player,enemy,dt);updateFighter(enemy,player,dt);
   const dx=enemy.x-player.x,min=96;
@@ -609,15 +624,32 @@ function update(dt){
   updateProjs(dt);
   if(timeLeft<=0){timeLeft=0;
     endRound(player.hp===enemy.hp?'draw':(player.hp>enemy.hp?'player':'enemy'))}}
+function drawCombo(){
+  if(comboMsg.t<=0||comboMsg.n<2)return;
+  const p=comboMsg.t/.9;
+  const inP=Math.min(1,(1-p)*7);
+  const pop=1+.25*Math.sin(inP*Math.PI);
+  ctx.save();ctx.textAlign='center';
+  ctx.globalAlpha=Math.min(1,p*2.4)*inP;
+  ctx.translate(W/2,150);ctx.scale(pop,pop);
+  ctx.font='900 34px Orbitron,sans-serif';
+  ctx.fillStyle='#ffd76a';ctx.shadowColor='#ff9e36';ctx.shadowBlur=18;
+  ctx.fillText('COMBO \u00d7'+comboMsg.n,0,0);
+  ctx.restore()}
 function render(){
+  ctx.save();
+  if(shake>0&&phase==='fight'){const m=shakeMag*(shake/.4);
+    ctx.translate((Math.random()*2-1)*m,(Math.random()*2-1)*m)}
   drawCover(IMG[ARENAS[round%4][0]]);
-  if(phase==='select'){drawSelectUI();return}
+  if(phase==='select'){ctx.restore();drawSelectUI();return}
   ctx.fillStyle='rgba(5,8,20,.25)';ctx.fillRect(0,GROUND+6,W,H-GROUND);
   if(player&&enemy){
     const order=player.y<=enemy.y?[player,enemy]:[enemy,player];
     for(const p of projs)drawProj(p);
     drawFighter(order[0],order[1]);drawFighter(order[1],order[0]);
     for(const e of fx)drawFx(e)}
+  drawCombo();
+  ctx.restore();
   if(phase!=='menu'&&player&&enemy)drawHUD();
   drawCallout()}
 requestAnimationFrame(frame);

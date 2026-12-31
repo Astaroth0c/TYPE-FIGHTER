@@ -40,6 +40,8 @@ O lutador que você não escolher vira o oponente controlado pela IA — todos o
 - **Barra de vida** com "fantasma" branco de dano (o dano recente aparece antes de assentar).
 - **PPM** — golpes por minuto ao vivo, como nos jogos de ritmo.
 - **Defesa** reduz o dano a 20% (chip damage); **agachar** passa por baixo de projéteis.
+- **Apresentação de entrada** no round 1 (Robinho faz sua entrada animada)
+- **Combate com peso**: hitstop nos impactos, tremor de tela nos golpes fortes e contador de **COMBO ×N**
 - **4 arenas reais de Cambira**: Praça Calçadão, Igreja, Avenida e Portal da cidade (rodizam a cada round).
 - IA com dificuldade progressiva por round (bloqueia, recua, pula e usa especial).
 
