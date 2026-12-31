@@ -11,7 +11,7 @@
 
 | Lutador | Estilo | Especial |
 |---|---|---|
-| **ROBINHO** | Lutador completo | Bola de fogo |
+| **ROBINHO** | Lutador completo (andar, pular, agachar, defender e dano animados) | Bola de fogo |
 | **KADU** | Baixista brigão (jaqueta de couro) | **SONIC BASS BLAST** (onda sônica verde) |
 | **SOMBRA NINJA** | Ninja ágil | Bola de fogo |
 
